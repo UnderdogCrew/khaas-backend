@@ -28,9 +28,13 @@ MOCK_PAYMENTS = DEBUG and not RAZORPAY_KEY_ID
 if not DEBUG and not (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET):
     raise ImproperlyConfigured("Set the three RAZORPAY_ values in .env")
 
-_host = BASE_URL.split("://", 1)[1].split(":")[0]
-ALLOWED_HOSTS = [_host, *filter(None, env("EXTRA_HOSTS", "").split(","))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
-CSRF_TRUSTED_ORIGINS = [BASE_URL]
+_host = BASE_URL.split("://", 1)[-1].split("/")[0].split(":")[0]
+ALLOWED_HOSTS = [_host, *filter(None, (h.strip() for h in env("EXTRA_HOSTS", "").split(",")))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
+# HTTPS pages send Origin: https://..., even when nginx talks to Django over http.
+_csrf = {BASE_URL, *(f"{scheme}://{host}" for host in ALLOWED_HOSTS for scheme in ("http", "https"))}
+if BASE_URL.startswith("http://"):
+    _csrf.add("https://" + BASE_URL[len("http://"):])
+CSRF_TRUSTED_ORIGINS = sorted(_csrf)
 
 INSTALLED_APPS = [
     "khaas.apps.MongoAdminConfig", "khaas.apps.MongoAuthConfig", "khaas.apps.MongoContentTypesConfig",
@@ -86,8 +90,11 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
 
 # The link itself is the key to a page, so never pass it to other sites.
 SECURE_REFERRER_POLICY = "same-origin"
-if BASE_URL.startswith("https://"):
+if not DEBUG:
+    # nginx ends TLS, so Django must read the original scheme and host from the proxy.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    USE_X_FORWARDED_HOST = True
+if BASE_URL.startswith("https://"):
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30

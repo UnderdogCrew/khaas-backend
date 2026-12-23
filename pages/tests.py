@@ -1,7 +1,7 @@
 import base64, hashlib, hmac, io, json
 from unittest.mock import patch
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from PIL import Image
 from .models import Page, Payment
 
@@ -108,6 +108,14 @@ class Flow(TestCase):
     def test_rate_limit(self):
         codes = [self.send("/api/pages/", {"data": GIFT}).status_code for _ in range(31)]
         self.assertEqual((codes[29], codes[30]), (200, 400))
+
+    def test_https_origin_is_allowed_when_the_proxy_speaks_http(self):
+        c = Client(enforce_csrf_checks=True)
+        with override_settings(ALLOWED_HOSTS=["khaas.wapnexus.com"], CSRF_TRUSTED_ORIGINS=["https://khaas.wapnexus.com"], SECURE_SSL_REDIRECT=False):
+            c.get("/", HTTP_HOST="khaas.wapnexus.com")
+            token = c.cookies["csrftoken"].value
+            r = c.post("/api/pages/", json.dumps({"data": GIFT}), content_type="application/json", HTTP_HOST="khaas.wapnexus.com", HTTP_ORIGIN="https://khaas.wapnexus.com", HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(r.status_code, 200, r.content)
 
     def test_shop_pages_share_the_header_and_footer(self):
         for url in ("/", "/terms/", "/privacy/", "/refunds/", "/contact/"):
