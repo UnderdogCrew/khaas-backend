@@ -29,8 +29,8 @@ if not DEBUG and not (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and RAZORPAY_WEBHO
     raise ImproperlyConfigured("Set the three RAZORPAY_ values in .env")
 
 _host = BASE_URL.split("://", 1)[-1].split("/")[0].split(":")[0]
-# ALLOWED_HOSTS = [_host, *filter(None, (h.strip() for h in env("EXTRA_HOSTS", "").split(",")))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
-ALLOWED_HOSTS = ["127.0.0.1"]
+ALLOWED_HOSTS = [_host, *filter(None, (h.strip() for h in env("EXTRA_HOSTS", "").split(",")))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
+# ALLOWED_HOSTS = ["127.0.0.1"]
 # HTTPS pages send Origin: https://..., even when nginx talks to Django over http.
 _csrf = {BASE_URL, *(f"{scheme}://{host}" for host in ALLOWED_HOSTS for scheme in ("http", "https"))}
 if BASE_URL.startswith("http://"):
