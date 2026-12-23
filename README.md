@@ -44,7 +44,7 @@ If someone pays twice for one page, both payments show in the admin. Refund the 
 
 ## Change things
 
-- Price charged: `PRICE_PAISE` (24900 is Rs 249). Shown original price: `LIST_PRICE_PAISE` (29900 is Rs 299). Name: `SITE_NAME`.
+- Price charged: `PRICE_PAISE` (24900 is Rs 249). Name: `SITE_NAME`.
 - Suggested words, relationships, occasions: `static/copy.js`.
 - The designs: `static/designs.js` (shared frame and the first six), `static/designs2.js` (the other fourteen), each with its own `.css`.
 - New design: add it to `DESIGNS` and `defaults()` in `copy.js`, to `D` in `designs2.js`, to `DESIGNS` in `pages/clean.py`, to `SAMPLE` and `ORDER` in `app.js`, and add `static/img/NAME.jpg` and `og-NAME.jpg`.

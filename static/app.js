@@ -3,7 +3,7 @@
 const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES} = KH;
 const $ = id => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const img = d => CFG.static + 'img/' + d + '.jpg', rupees = n => '₹' + (n / 100).toLocaleString('en-IN'), price = rupees(CFG.price), listPrice = CFG.listPrice > CFG.price ? rupees(CFG.listPrice) : '';
+const img = d => CFG.static + 'img/' + d + '.jpg', rupees = n => '₹' + (n / 100).toLocaleString('en-IN'), price = rupees(CFG.price);
 const KEY = 'khaas-draft';
 const blank = () => ({step:1, design:'garden', rel:'boyfriend', occ:'just', to:'', from:'', pet:'', dateKind:'', date:'', song:'', photo:'', by:{}, token:'', edit:false});
 let S = blank(), peek = null, frameUp = false, sample = null, busy = false, timer;
@@ -52,7 +52,6 @@ function home() {
   $('tags').innerHTML = chips(TAGS, tag, 'tag');
   $('cards').innerHTML = ORDER.filter(k => tag === 'all' || DESIGNS[k].tags.includes(tag)).map(k => [k, DESIGNS[k]]).map(([k, d]) => `<article class="d"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Make this</a><button class="text" data-sample="${k}">See sample</button></div></article>`).join('');
   $$('[data-price]').forEach(e => e.textContent = price);
-  $$('[data-list-price]').forEach(e => { e.textContent = listPrice; e.hidden = !listPrice });
 }
 $('home').addEventListener('click', e => {
   const r = e.target.closest('[data-hr]'), s = e.target.closest('[data-sample]');
@@ -95,7 +94,7 @@ function form() {
     <h2>${S.edit ? 'Save your changes' : 'Ready when you are'}</h2>
     <p>Open the preview and tap through the whole page, the way ${esc(S.to || 'they')} will. The preview mark goes away ${S.edit ? 'on the live page' : 'once you pay'}.</p>
     <button type="button" class="btn line" data-full>Open full preview</button>
-    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${listPrice ? `<s class="was">${listPrice}</s>` : ''}${price}</b></div>`}
+    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${price}</b></div>`}
       <p class="err" id="err" role="alert"></p>
       <button type="button" class="btn pink" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription.</small>'}</div>`;
 }

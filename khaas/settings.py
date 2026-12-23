@@ -16,7 +16,6 @@ if not SECRET_KEY:
 SITE_NAME = env("SITE_NAME", "Khaas")
 BASE_URL = env("BASE_URL", "http://localhost:8000").rstrip("/")
 PRICE_PAISE = int(env("PRICE_PAISE", "24900"))         # 24900 = Rs 249, the amount charged
-LIST_PRICE_PAISE = int(env("LIST_PRICE_PAISE", "29900"))  # 29900 = Rs 299, shown struck through
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", "")
 BUSINESS_NAME = env("BUSINESS_NAME") or SITE_NAME
 BUSINESS_ADDRESS = env("BUSINESS_ADDRESS", "")
@@ -30,7 +29,8 @@ if not DEBUG and not (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and RAZORPAY_WEBHO
     raise ImproperlyConfigured("Set the three RAZORPAY_ values in .env")
 
 _host = BASE_URL.split("://", 1)[-1].split("/")[0].split(":")[0]
-ALLOWED_HOSTS = [_host, *filter(None, (h.strip() for h in env("EXTRA_HOSTS", "").split(",")))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
+# ALLOWED_HOSTS = [_host, *filter(None, (h.strip() for h in env("EXTRA_HOSTS", "").split(",")))] + (["localhost", "127.0.0.1", "testserver"] if DEBUG else [])
+ALLOWED_HOSTS = ["127.0.0.1"]
 # HTTPS pages send Origin: https://..., even when nginx talks to Django over http.
 _csrf = {BASE_URL, *(f"{scheme}://{host}" for host in ALLOWED_HOSTS for scheme in ("http", "https"))}
 if BASE_URL.startswith("http://"):

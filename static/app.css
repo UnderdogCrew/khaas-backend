@@ -61,8 +61,7 @@ a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{c
 @media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr);gap:20px}}
 .price{background:linear-gradient(180deg,#fff 0%,#ffe8ef 100%);color:var(--ink)}
 .price .in{display:grid;gap:26px;align-items:center}
-.price .amt{font:400 clamp(90px,24vw,150px)/.9 var(--disp);color:var(--pink);display:grid;justify-items:start;gap:8px}
-.price .was,.pay .was{font-family:"Mukta Vaani",system-ui,sans-serif;font-weight:700;font-size:28px;line-height:1;color:var(--soft);text-decoration:line-through}
+.price .amt{font:400 clamp(90px,24vw,150px)/.9 var(--disp);color:var(--pink)}
 .price ul{list-style:none;display:grid;gap:10px;margin:18px 0 24px}
 .price li{padding-left:28px;position:relative}.price li::before{content:"";position:absolute;left:0;top:8px;width:14px;height:12px;background:var(--pink);clip-path:polygon(50% 100%,0 40%,12% 5%,38% 5%,50% 25%,62% 5%,88% 5%,100% 40%)}
 @media(min-width:760px){.price .in{grid-template-columns:auto 1fr;gap:70px}}
@@ -119,7 +118,7 @@ form .chip{background:var(--blush);box-shadow:none}form .chip[aria-pressed=true]
 .photo input{position:absolute;width:1px;height:1px;opacity:0}.photo label{margin:0;cursor:pointer}.photo input:focus-visible+label{outline:3px solid var(--gold)}
 .err{color:#b00c2a;font-weight:600}
 .pay{background:#fff;color:var(--ink);border-radius:24px;padding:24px;display:grid;gap:16px;box-shadow:0 12px 30px #c43b6e14}
-.pay .tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.pay .tot b{font:400 46px/1 var(--disp);color:var(--pink);display:grid;justify-items:end;gap:4px}.pay .was{font-size:18px}
+.pay .tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.pay .tot b{font:400 46px/1 var(--disp);color:var(--pink)}
 .pay input{color:var(--ink);border-color:transparent}.pay small{color:var(--soft)}.pay .err{color:#b00c2a}
 .fin{max-width:640px;margin:0 auto;padding-block:44px 80px;text-align:center;display:grid;gap:18px;justify-items:center}
 .fin .ph{width:190px}
