@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ name|title }} | {{ SITE_NAME }}</title><link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}"></head>
+<body>{% include "header.html" %}<main class="in legal">
+{# Starting drafts. Have them checked before you go live. #}
+{% if name == "terms" %}<h1>Terms</h1>
+<h2>What you buy</h2><p>One personal web page, made from the design and details you choose, and a link to share it. It is a digital product. Nothing is shipped.</p>
+<h2>Your content</h2><p>The words and photo you add stay yours. You confirm that you may use them, and that anyone in the photo would be fine with it. You let us store and show them so the page can work.</p>
+<h2>What is not allowed</h2><p>Pages that harass, threaten, sexualise or impersonate someone, that share private information, or that break the law. We take such pages down without a refund.</p>
+<h2>Availability</h2><p>We work to keep pages online, but cannot promise there will never be an interruption.</p>
+{% elif name == "privacy" %}<h1>Privacy</h1>
+<h2>What we store</h2><p>The names, messages, date, song link and photo you add, your email address if you give it, and the Razorpay order and payment numbers. Card, UPI and bank details go to Razorpay and never reach us.</p>
+<h2>Who can see a page</h2><p>Anyone who has its link. We ask search engines not to list it.</p>
+<h2>How long we keep it</h2><p>Unpaid drafts are deleted after about 7 days. Paid pages stay until you ask us to delete them.</p>
+<h2>Deleting a page</h2><p>Write to us with the page link from the email address you used, or with your payment number. We will remove the page and its photo.</p>
+{% elif name == "refunds" %}<h1>Refunds and cancellation</h1>
+<h2>If something goes wrong</h2><p>If you paid and did not get a working link, or were charged twice, write to us within 7 days. We will fix it or refund the full amount to your original payment method.</p>
+<h2>After the page is live</h2><p>The product is personal and delivered at once, and you can preview all of it before paying, so we do not refund a page that works. You can still edit it for free.</p>
+<h2>Delivery</h2><p>The link appears as soon as the payment is confirmed, usually within a minute.</p>
+{% else %}<h1>Contact</h1><h2>{{ BUSINESS_NAME }}</h2>{% if BUSINESS_ADDRESS %}<p>{{ BUSINESS_ADDRESS }}</p>{% endif %}<p>To get help, report a page or ask for one to be deleted, write to us.</p>{% endif %}
+<h2>Write to us</h2><p>{% if SUPPORT_EMAIL %}<a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>{% else %}Set SUPPORT_EMAIL to show your address here.{% endif %}</p>
+</main>{% include "footer.html" %}</body></html>

@@ -1,0 +1,8 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ p.data.title }}</title><meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="{{ p.data.to }}, this is for you"><meta property="og:description" content="{{ p.data.from }} made something for you. Tap to open it.">
+<meta property="og:image" content="{{ BASE_URL }}{% static 'img/og-' %}{{ p.data.design }}.jpg"><meta property="og:url" content="{{ p.url }}"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'designs.css' %}"><link rel="stylesheet" href="{% static 'designs2.css' %}"></head>
+<body><div id="root"></div>{{ gift|json_script:"gift" }}
+<script src="{% static 'copy.js' %}"></script><script src="{% static 'designs.js' %}"></script><script src="{% static 'designs2.js' %}"></script><script src="{% static 'live.js' %}"></script></body></html>

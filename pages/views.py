@@ -1,0 +1,242 @@
+import json, logging, time
+from functools import wraps
+import requests
+from django.conf import settings
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from . import razorpay
+from .clean import Bad, clean, clean_photo
+from .models import Page, Payment
+
+log = logging.getLogger(__name__)
+
+
+def site(request):
+    return {k: getattr(settings, k) for k in ("SITE_NAME", "BASE_URL", "SUPPORT_EMAIL", "BUSINESS_NAME", "BUSINESS_ADDRESS")}
+
+
+def info(p):
+    """What the buyer's own browser may see. The links are only included once the page is paid for."""
+    d = {"token": p.token, "paid": bool(p.paid_at)}
+    return {**d, "url": p.url, "manage": p.manage_url, "data": p.gift()} if p.paid_at else d
+
+
+def api(view):
+    @wraps(view)
+    def inner(request, *a, **kw):
+        try:
+            return JsonResponse(view(request, *a, **kw))
+        except Bad as e:
+            return JsonResponse({"error": str(e)}, status=400)
+        except Http404:
+            return JsonResponse({"error": "Not found."}, status=404)
+        except requests.RequestException:
+            log.exception("Razorpay call failed")
+            return JsonResponse({"error": "The payment service did not answer. Please try again in a minute."}, status=502)
+    return inner
+
+
+def body(request):
+    try:
+        d = json.loads(request.body)
+    except ValueError:
+        raise Bad("Could not read that request.")
+    if not isinstance(d, dict):
+        raise Bad("Could not read that request.")
+    return d
+
+
+def limit(request, name, most):
+    """At most `most` calls an hour from one address. Your proxy must set X-Real-IP."""
+    ip = request.headers.get("X-Real-IP") or request.META["REMOTE_ADDR"]
+    key = f"rl:{name}:{ip}:{int(time.time() // 3600)}"
+    n = cache.get(key, 0) + 1
+    cache.set(key, n, 3600)
+    if n > most:
+        raise Bad("Too many tries. Please wait a while and try again.")
+
+
+# ---- screens ----
+def shop(request, **extra):
+    cfg = {"api": "/api/", "static": static(""), "site": settings.SITE_NAME, "price": settings.PRICE_PAISE, **extra}
+    return render(request, "home.html", {"config": cfg})
+
+
+@ensure_csrf_cookie
+def home(request):
+    return shop(request)
+
+
+@ensure_csrf_cookie
+def manage(request, token):
+    p = get_object_or_404(Page, token=token)
+    r = shop(request, **({"manage": info(p)} if p.paid_at else {}))
+    r["X-Robots-Tag"], r["Cache-Control"] = "noindex", "no-store"
+    return r
+
+
+@require_GET
+def live(request, slug):
+    p = get_object_or_404(Page, slug=slug, paid_at__isnull=False, blocked=False)
+    r = render(request, "live.html", {"p": p, "gift": {**p.gift(), "id": p.slug, "home": "/"}})
+    r["X-Robots-Tag"], r["Cache-Control"] = "noindex, nofollow", "no-cache"
+    r["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    return r
+
+
+@require_GET
+def photo(request, slug):
+    p = get_object_or_404(Page, slug=slug, paid_at__isnull=False, blocked=False, photo__isnull=False)
+    r = HttpResponse(bytes(p.photo), content_type="image/jpeg")
+    r["Cache-Control"], r["X-Robots-Tag"] = "private, max-age=3600", "noindex"
+    return r
+
+
+def legal(request, name):
+    return render(request, "legal.html", {"name": name})
+
+
+# ---- building a page ----
+def fill(p, d):
+    data = d.get("data")
+    p.data = clean(data)
+    v = data.get("photo") or ""
+    if not v:
+        p.photo = None
+    elif not (isinstance(v, str) and v.startswith("/p/")):      # "/p/..." means the stored photo is unchanged
+        p.photo = clean_photo(v if isinstance(v, str) else "")
+    email = d.get("email")
+    if email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            raise Bad("That email address does not look right.")
+        p.email = email
+    p.save()
+
+
+@require_POST
+@api
+def create(request):
+    limit(request, "create", 30)
+    p = Page()
+    fill(p, body(request))
+    return info(p)
+
+
+@require_http_methods(["GET", "PUT"])
+@api
+def page(request, token):
+    p = get_object_or_404(Page, token=token, blocked=False)
+    if request.method == "PUT":
+        limit(request, "edit", 120)
+        fill(p, body(request))
+    return info(p)
+
+
+# ---- payment ----
+@require_POST
+@api
+def order(request, token):
+    limit(request, "order", 40)
+    p = get_object_or_404(Page, token=token, blocked=False)
+    if p.paid_at:
+        return info(p)
+    amount = settings.PRICE_PAISE                # the price always comes from the server
+    if settings.MOCK_PAYMENTS:
+        oid = f"mock_{p.pk}_{int(timezone.now().timestamp() * 1000)}"
+    else:
+        oid = razorpay.create_order(amount, f"page-{p.pk}")["id"]
+    Payment.objects.create(page=p, order_id=oid, amount=amount)
+    return {"order_id": oid, "amount": amount, "currency": "INR", "key": settings.RAZORPAY_KEY_ID, "mock": settings.MOCK_PAYMENTS}
+
+
+def mark_paid(order_id, payment_id):
+    """Publishes the page. Safe to call twice, because the browser and the webhook both do."""
+    pay = Payment.objects.get(order_id=order_id)
+    Payment.objects.filter(pk=pay.pk).update(paid=True, payment_id=payment_id)
+    # Only the first writer publishes, so a second webhook or verify call does not email again.
+    published = Page.objects.filter(pk=pay.page_id, paid_at__isnull=True).update(paid_at=timezone.now())
+    page = Page.objects.get(pk=pay.page_id)
+    if published:
+        send_links(page)
+    return page
+
+
+def send_links(p):
+    if not p.email:
+        return
+    try:
+        send_mail(f"Your page for {p.data['to']} is live",
+                  f"Your page is ready.\n\nShare this link:\n{p.url}\n\nTo change something later, use this private link. Do not share it:\n{p.manage_url}\n\n{settings.SITE_NAME}",
+                  settings.DEFAULT_FROM_EMAIL, [p.email])
+    except Exception:
+        log.exception("Could not email the links for page %s", p.pk)
+
+
+def confirm(d):
+    """Checks a finished checkout. Returns the page, or None if the money is not confirmed yet."""
+    oid, pid, sig = (d.get(f"razorpay_{k}") for k in ("order_id", "payment_id", "signature"))
+    if not all(isinstance(x, str) for x in (oid, pid, sig)) or not razorpay.checkout_ok(oid, pid, sig):
+        raise Bad("This payment could not be verified.")
+    pay = Payment.objects.filter(order_id=oid).first()
+    if not pay:
+        raise Bad("This payment could not be verified.")
+    return mark_paid(oid, pid) if razorpay.settled(pid, oid, pay.amount) else None
+
+
+@require_POST
+@api
+def verify(request):
+    p = confirm(body(request))
+    return info(p) if p else {"paid": False}
+
+
+@csrf_exempt
+@require_POST
+def callback(request):
+    """Razorpay sends the buyer here from browsers that block the payment pop-up, such as Instagram's."""
+    try:
+        p = confirm(request.POST)
+    except Bad:
+        return redirect("/#home")
+    except requests.RequestException:
+        log.exception("Razorpay call failed in callback")
+        p = None
+    if p is None:                                # signature was good, money still settling
+        p = Payment.objects.get(order_id=request.POST["razorpay_order_id"]).page
+    return redirect("manage", token=p.token) if p.paid_at else redirect("/#home")
+
+
+@require_POST
+@api
+def mock_pay(request):
+    if not settings.MOCK_PAYMENTS:
+        raise Http404
+    oid = body(request).get("order_id")
+    if not Payment.objects.filter(order_id=oid).exists():
+        raise Http404
+    return info(mark_paid(oid, "mock"))
+
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    if not razorpay.webhook_ok(request.body, request.headers.get("X-Razorpay-Signature")):
+        return HttpResponse(status=400)
+    ev = json.loads(request.body)
+    if ev.get("event") in ("payment.captured", "order.paid"):
+        e = ev["payload"]["payment"]["entity"]
+        pay = Payment.objects.filter(order_id=e.get("order_id")).first()
+        # Orders that are not ours (another product on the same account) are ignored.
+        if pay and e.get("status") == "captured" and e.get("amount") == pay.amount and e.get("currency") == "INR":
+            mark_paid(pay.order_id, e["id"])
+    return HttpResponse("ok")

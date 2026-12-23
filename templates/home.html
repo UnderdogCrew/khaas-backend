@@ -1,0 +1,79 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ SITE_NAME }}</title>
+<meta name="description" content="Make a beautiful animated page for your wife, husband, mother, father, sister, brother or friend. Choose a design, add your words and share the link.">
+<meta property="og:title" content="Make a page for someone you love"><meta property="og:image" content="{{ BASE_URL }}{% static 'img/og-garden.jpg' %}">
+<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo: no real payment is taken, and the link at the end is a sample.</div>
+{% include "header.html" %}
+
+<div id="home">
+<header class="hero"><div class="in">
+  <div class="g">
+    <div class="t">
+      <h1>Make a page for someone you love</h1>
+      <p class="lede">Choose a design, put your own words in it, and send them a link they can tap, open and keep.</p>
+      <p class="who" id="wl">Who is it for?</p>
+      <div class="chips" id="hrel" role="group" aria-labelledby="wl"></div>
+    </div>
+    <div class="fan" aria-hidden="true">
+      <div class="ph"><img src="{% static 'img/cake.jpg' %}" alt=""></div><div class="ph"><img src="{% static 'img/sky.jpg' %}" alt=""></div><div class="ph"><img src="{% static 'img/garden.jpg' %}" alt=""></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="sec" id="designs"><div class="in">
+  <h2 id="dh">Twenty designs, ready to fill</h2>
+  <p class="sub">Each one comes with words already written for the person you choose. Keep them, change them, or write your own.</p>
+  <div class="chips" id="tags" role="group" aria-label="Filter designs"></div>
+  <div class="cards" id="cards" aria-live="polite"></div>
+</div></section>
+
+<section class="sec how"><div class="in">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><rect x="10" y="8" width="64" height="68" rx="9" fill="#fff"/><rect x="19" y="19" width="46" height="11" rx="5.500" fill="#ffbe2e"/><rect x="19" y="36" width="46" height="11" rx="5.500" fill="#f7a9c0"/><rect x="19" y="53" width="26" height="11" rx="5.500" fill="#d5145f"/></svg><h3>Tell us about them</h3><p>Their name, yours, the occasion, and if you like, a photo, a date and your song.</p></li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="4" width="40" height="76" rx="9" fill="#4a0624"/><rect x="26" y="10" width="32" height="64" rx="5" fill="#d5145f"/><path d="M42 54C27 44 30 29 37 29c4 0 5 4 5 6 0-2 1-6 5-6 7 0 10 15-5 25z" fill="#ffbe2e"/></svg><h3>Watch it come alive</h3><p>Your page is drawn as you type. Try every tap and change every line before you pay.</p></li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M8 16h68v44H42L24 76V60H8z" fill="#fff"/><path d="M36 46l-6 6a8 8 0 0 1-11-11l8-8a8 8 0 0 1 11 0M48 30l6-6a8 8 0 0 1 11 11l-8 8a8 8 0 0 1-11 0M36 44l12-12" fill="none" stroke="#d5145f" stroke-width="5" stroke-linecap="round"/></svg><h3>Pay and send the link</h3><p>Pay by UPI, card or netbanking. The page goes live and the link is yours to share.</p></li>
+  </ol>
+</div></section>
+
+<section class="sec price"><div class="in">
+  <p class="amt" data-price></p>
+  <div><h2>One page, one payment</h2>
+  <ul><li>Any of the twenty designs</li><li>Your photo, date and song included</li><li>Open it as many times as you like, on any phone</li><li>Fix a typo later without paying again</li></ul>
+  <a class="btn" href="#designs">Choose a design</a></div>
+</div></section>
+
+<section class="sec"><div class="in">
+  <h2>Before you start</h2>
+  <div class="faq">
+    <details open><summary>Who can see my page?</summary><p>Only people who have the link. It has a random address and we ask search engines not to list it. Anyone you send the link to can open it and forward it, so share it with care.</p></details>
+    <details><summary>Can I write in Gujarati or Hindi?</summary><p>Yes. Type in any language your phone supports, including the names.</p></details>
+    <details><summary>Can I change it after paying?</summary><p>Yes. You get a private edit link along with your share link. Changes show up on the same page straight away.</p></details>
+    <details><summary>What if I pay and the link does not appear?</summary><p>Keep the page open for a minute. We also check with Razorpay in the background, and your page goes live as soon as the payment is confirmed. If you gave an email address, the link is sent there too.</p></details>
+  </div>
+</div></section>
+</div>
+
+<div id="create" hidden>
+  <div class="bar"><div class="in"><nav class="nav"><a href="#home">Close</a></nav><div class="tabs" id="tabs"></div></div></div>
+  <div class="in work">
+    <form id="form" novalidate autocomplete="off"></form>
+    <aside class="pv" id="pv" aria-label="Preview"><div class="x"><span id="pvt">Live preview</span><button class="btn" id="pvx" type="button">Close</button></div><div class="ph"><iframe id="pf" title="Preview of your page"></iframe></div></aside>
+  </div>
+</div>
+
+<div id="done" hidden><div class="in fin" id="fin"></div></div>
+
+<dialog id="dlg"><h3>Test payment</h3><p>This stands in for the Razorpay window. On the real site, UPI, cards and netbanking open here.</p><div class="row"><button class="btn pink" data-v="1">Pay successfully</button><button class="btn line" data-v="">Cancel</button></div></dialog>
+
+{% include "footer.html" %}
+{{ config|json_script:"cfg" }}
+<script src="{% static 'copy.js' %}"></script><script src="{% static 'app.js' %}"></script>
+</body></html>

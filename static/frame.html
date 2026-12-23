@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Preview</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="designs.css"><link rel="stylesheet" href="designs2.css"></head>
+<body><div id="root"></div><script src="copy.js"></script><script src="designs.js"></script><script src="designs2.js"></script>
+<script>
+// The builder sends the page data here, so the preview is drawn by the same code as the live page.
+addEventListener('message', e => { if (e.source === parent && e.data?.gift) Gift.mount(document.getElementById('root'), {...e.data.gift, preview:true}) });
+parent.postMessage({giftReady:1}, '*');
+</script></body></html>
