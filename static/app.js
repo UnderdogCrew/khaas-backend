@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id), $$ = (s, r = document) => [...r.que
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const img = d => CFG.static + 'img/' + d + '.jpg', price = '₹' + (CFG.price / 100).toLocaleString('en-IN');
 const KEY = 'khaas-draft';
-const blank = () => ({step:1, design:'garden', rel:'wife', occ:'just', to:'', from:'', pet:'', dateKind:'', date:'', song:'', photo:'', email:'', by:{}, token:'', edit:false});
+const blank = () => ({step:1, design:'garden', rel:'wife', occ:'just', to:'', from:'', pet:'', dateKind:'', date:'', song:'', photo:'', by:{}, token:'', edit:false});
 let S = blank(), peek = null, frameUp = false, sample = null, busy = false, timer;
 
 /* ---- remembering the draft on this device ---- */
@@ -94,8 +94,7 @@ function form() {
     <h2>${S.edit ? 'Save your changes' : 'Ready when you are'}</h2>
     <p>Open the preview and tap through the whole page, the way ${esc(S.to || 'they')} will. The PREVIEW mark goes away ${S.edit ? 'on the live page' : 'once you pay'}.</p>
     <button type="button" class="btn line" data-full>Open full preview</button>
-    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${price}</b></div>
-      <div class="f"><label for="email">Your email (optional)</label><input id="email" data-k="email" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(S.email)}"><small>We send your links here so you do not lose them.</small></div>`}
+    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${price}</b></div>`}
       <p class="err" id="err" role="alert"></p>
       <button type="button" class="btn" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription.</small>'}</div>`;
 }
@@ -163,11 +162,10 @@ async function confirmPaid(token) { for (let i = 0; i < 20; i++) { try { const p
 
 async function pay() {
   if (busy) return; const err = m => { const e = $('err'); if (e) e.textContent = m || '' }, btn = $$('[data-pay]')[0];
-  if (S.email && !/^\S+@\S+\.\S+$/.test(S.email)) return err('That email address does not look right.');
   busy = true; btn.disabled = true; err();
   try {
     if (CFG.demo) { if (await mock()) finish({url:CFG.sampleUrl, demo:true}); return }
-    const body = {data:gift(), email:S.email};
+    const body = {data:gift()};
     if (S.token) { try { await api(`pages/${S.token}/`, 'PUT', body) } catch (e) { if (e.status !== 404 || S.edit) throw e; S.token = '' } }
     if (!S.token) { S.token = (await api('pages/', 'POST', body)).token; save() }
     if (S.edit) return finish(await api(`pages/${S.token}/`));
@@ -175,7 +173,7 @@ async function pay() {
     if (o.paid) return finish(o);
     if (o.mock) { if (await mock()) finish(await api('pay/mock/', 'POST', {order_id:o.order_id})); return }
     await loadRzp();
-    const opt = {key:o.key, order_id:o.order_id, amount:o.amount, currency:o.currency, name:CFG.site, description:DESIGNS[S.design].name, prefill:{email:S.email}, theme:{color:'#d5145f'}};
+    const opt = {key:o.key, order_id:o.order_id, amount:o.amount, currency:o.currency, name:CFG.site, description:DESIGNS[S.design].name, theme:{color:'#d5145f'}};
     // Instagram and Facebook's in-app browsers block the pop-up window, so use a full-page redirect there.
     if (/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) { new Razorpay({...opt, callback_url:location.origin + '/pay/callback/', redirect:true}).open(); return }
     const res = await new Promise((ok, no) => { const r = new Razorpay({...opt, handler:ok, modal:{ondismiss:() => ok(null)}}); r.open() });

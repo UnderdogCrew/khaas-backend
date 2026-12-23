@@ -1,7 +1,5 @@
 import base64, hashlib, hmac, io, json
 from unittest.mock import patch
-from django.conf import settings
-from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from PIL import Image
@@ -20,7 +18,7 @@ class Flow(TestCase):
         return getattr(self.client, method)(url, json.dumps(d), content_type="application/json", headers=h)
 
     def draft(self, **over):
-        r = self.send("/api/pages/", {"data": {**GIFT, **over}, "email": "a@b.co"})
+        r = self.send("/api/pages/", {"data": {**GIFT, **over}})
         self.assertEqual(r.status_code, 200, r.content)
         return Page.objects.get(token=r.json()["token"]), r.json()
 
@@ -40,7 +38,7 @@ class Flow(TestCase):
         self.assertNotIn(p.slug, json.dumps(j))
         self.assertEqual(self.client.get(f"/p/{p.slug}/").status_code, 404)
 
-    def test_pay_then_live_then_email_once(self):
+    def test_pay_then_live(self):
         p, _ = self.draft()
         o, c = self.order(p)
         self.assertEqual(c.call_args.kwargs["json"]["amount"], 9900)
@@ -50,9 +48,7 @@ class Flow(TestCase):
         self.assertContains(self.client.get(f"/p/{p.slug}/"), "Meera")
         body = json.dumps({"event": "payment.captured", "payload": {"payment": {"entity": self.rzp()}}})
         self.client.post("/api/razorpay/webhook/", body, content_type="application/json", headers={"X-Razorpay-Signature": sign("w", body.encode())})
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].from_email, settings.DEFAULT_FROM_EMAIL)
-        self.assertEqual(mail.outbox[0].to, ["a@b.co"])
+        p.refresh_from_db(); self.assertIsNotNone(p.paid_at)
 
     def test_authorised_payment_is_captured(self):
         p, _ = self.draft(); self.order(p)

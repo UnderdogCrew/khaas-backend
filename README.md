@@ -15,7 +15,6 @@ MongoDB must be running. With Homebrew: `brew services start mongodb-community`.
 
 Open http://localhost:8000. With `DEBUG=1` and no Razorpay keys, a pretend payment window is used.
 With `DEBUG=1` and an empty `MONGODB_URI`, the site uses `mongodb://localhost:27017` and the database `khaas`.
-With `DEBUG=1` and an empty `SENDGRID_API_KEY`, emails are printed in the terminal.
 Run the tests with `python manage.py test`. The admin is at `/admin/`.
 
 ## Test with Razorpay
@@ -27,8 +26,7 @@ Run the tests with `python manage.py test`. The admin is at `/admin/`.
 
 ## Go live
 
-- Set `DEBUG=0`, a long random `SECRET_KEY`, `BASE_URL=https://your-domain`, `MONGODB_URI`, the live keys, a live webhook secret, `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`, `SUPPORT_EMAIL`, `BUSINESS_NAME` and `BUSINESS_ADDRESS`. The site will not start if `MONGODB_URI`, the Razorpay values, `SENDGRID_API_KEY` or a real from address are missing.
-- In SendGrid, create an API key with Mail Send access. Verify `DEFAULT_FROM_EMAIL` as a sender.
+- Set `DEBUG=0`, a long random `SECRET_KEY`, `BASE_URL=https://your-domain`, `MONGODB_URI`, the live keys, a live webhook secret, `SUPPORT_EMAIL`, `BUSINESS_NAME` and `BUSINESS_ADDRESS`. The site will not start if `MONGODB_URI` or the Razorpay values are missing.
 - Use MongoDB Atlas or another MongoDB you back up. Photos are stored in the database.
 - `docker build -t khaas . && docker run --env-file .env -p 8000:8000 khaas`, behind nginx or Caddy with https. The proxy must overwrite `X-Forwarded-Proto` and `X-Real-IP`. Point `MONGODB_URI` at a host the container can reach.
 - Run `python manage.py purge_drafts` daily. It deletes unpaid drafts older than 7 days.

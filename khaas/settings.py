@@ -84,19 +84,6 @@ STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"
 WHITENOISE_MAX_AGE = 3600
 DATA_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
 
-SENDGRID_API_KEY = env("SENDGRID_API_KEY", "")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL") or SUPPORT_EMAIL or "hello@localhost"
-if SENDGRID_API_KEY:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST, EMAIL_PORT, EMAIL_USE_TLS, EMAIL_TIMEOUT = "smtp.sendgrid.net", 587, True, 10
-    EMAIL_HOST_USER, EMAIL_HOST_PASSWORD = "apikey", SENDGRID_API_KEY
-else:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-if not DEBUG and not SENDGRID_API_KEY:
-    raise ImproperlyConfigured("Set SENDGRID_API_KEY in .env")
-if not DEBUG and DEFAULT_FROM_EMAIL == "hello@localhost":
-    raise ImproperlyConfigured("Set DEFAULT_FROM_EMAIL to a SendGrid verified sender")
-
 # The link itself is the key to a page, so never pass it to other sites.
 SECURE_REFERRER_POLICY = "same-origin"
 if BASE_URL.startswith("https://"):

@@ -5,9 +5,9 @@ from .models import Page, Payment
 
 @admin.register(Page)
 class PageAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "email", "paid_at", "blocked", "created", "open"]
+    list_display = ["__str__", "paid_at", "blocked", "created", "open"]
     list_filter = ["blocked", ("paid_at", admin.EmptyFieldListFilter), "created"]
-    search_fields = ["slug", "email", "payments__order_id", "payments__payment_id"]
+    search_fields = ["slug", "payments__order_id", "payments__payment_id"]
     readonly_fields = ["slug", "token", "paid_at", "created", "updated"]
     exclude = ["photo"]
 

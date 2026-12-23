@@ -17,7 +17,6 @@ class Page(models.Model):
     token = models.CharField(max_length=40, unique=True, default=new_token, help_text="In the buyer's private edit link")
     data = models.JSONField()
     photo = models.BinaryField(null=True, blank=True)
-    email = models.EmailField(blank=True)
     paid_at = models.DateTimeField(null=True, blank=True, db_index=True)
     blocked = models.BooleanField(default=False, help_text="Tick to take the page down")
     created = models.DateTimeField(auto_now_add=True)

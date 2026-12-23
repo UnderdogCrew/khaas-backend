@@ -3,9 +3,6 @@ from functools import wraps
 import requests
 from django.conf import settings
 from django.core.cache import cache
-from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
-from django.core.validators import validate_email
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
@@ -113,13 +110,6 @@ def fill(p, d):
         p.photo = None
     elif not (isinstance(v, str) and v.startswith("/p/")):      # "/p/..." means the stored photo is unchanged
         p.photo = clean_photo(v if isinstance(v, str) else "")
-    email = d.get("email")
-    if email:
-        try:
-            validate_email(email)
-        except ValidationError:
-            raise Bad("That email address does not look right.")
-        p.email = email
     p.save()
 
 
@@ -163,23 +153,9 @@ def mark_paid(order_id, payment_id):
     """Publishes the page. Safe to call twice, because the browser and the webhook both do."""
     pay = Payment.objects.get(order_id=order_id)
     Payment.objects.filter(pk=pay.pk).update(paid=True, payment_id=payment_id)
-    # Only the first writer publishes, so a second webhook or verify call does not email again.
-    published = Page.objects.filter(pk=pay.page_id, paid_at__isnull=True).update(paid_at=timezone.now())
-    page = Page.objects.get(pk=pay.page_id)
-    if published:
-        send_links(page)
-    return page
-
-
-def send_links(p):
-    if not p.email:
-        return
-    try:
-        send_mail(f"Your page for {p.data['to']} is live",
-                  f"Your page is ready.\n\nShare this link:\n{p.url}\n\nTo change something later, use this private link. Do not share it:\n{p.manage_url}\n\n{settings.SITE_NAME}",
-                  settings.DEFAULT_FROM_EMAIL, [p.email])
-    except Exception:
-        log.exception("Could not email the links for page %s", p.pk)
+    # Only the first writer publishes, so a second webhook or verify call is harmless.
+    Page.objects.filter(pk=pay.page_id, paid_at__isnull=True).update(paid_at=timezone.now())
+    return Page.objects.get(pk=pay.page_id)
 
 
 def confirm(d):
