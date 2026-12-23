@@ -29,7 +29,7 @@ Run the tests with `python manage.py test`. The admin is at `/admin/`.
 - Set `DEBUG=0`, a long random `SECRET_KEY`, `BASE_URL=https://your-domain`, `MONGODB_URI`, the live keys, a live webhook secret, `SUPPORT_EMAIL`, `BUSINESS_NAME` and `BUSINESS_ADDRESS`. The site will not start if `MONGODB_URI` or the Razorpay values are missing.
 - `BASE_URL` must be the exact public address, including `https://`. For this shop that is `https://khaas.wapnexus.com`. Restart the process after changing `.env`.
 - Use MongoDB Atlas or another MongoDB you back up. Photos are stored in the database.
-- `docker build -t khaas . && docker run --env-file .env -p 8000:8000 khaas`, behind nginx or Caddy with https. The proxy must overwrite `Host`, `X-Forwarded-Proto` and `X-Real-IP`. Point `MONGODB_URI` at a host the container can reach.
+- `docker build -t khaas . && docker run --env-file .env -p 8000:8000 khaas`, behind nginx or Caddy with https. The proxy must overwrite `Host`, `X-Forwarded-Proto` and `X-Real-IP`. Cloudflare or the proxy should redirect HTTP to HTTPS. Point `MONGODB_URI` at a host the container can reach.
 - Run `python manage.py purge_drafts` daily. It deletes unpaid drafts older than 7 days.
 - Have the texts in `templates/legal.html` checked. Razorpay looks at these pages when it reviews your site.
 

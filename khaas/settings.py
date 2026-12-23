@@ -90,12 +90,12 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 3 * 1024 * 1024
 
 # The link itself is the key to a page, so never pass it to other sites.
 SECURE_REFERRER_POLICY = "same-origin"
-if not DEBUG:
-    # nginx ends TLS, so Django must read the original scheme and host from the proxy.
+if BASE_URL.startswith("https://") or not DEBUG:
+    # Cloudflare/nginx ends TLS and already redirects HTTP to HTTPS. Django must not
+    # redirect again, or a missing X-Forwarded-Proto header loops on 301.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     USE_X_FORWARDED_HOST = True
 if BASE_URL.startswith("https://"):
-    SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
 LOGGING = {"version": 1, "disable_existing_loggers": False, "handlers": {"console": {"class": "logging.StreamHandler"}}, "root": {"handlers": ["console"], "level": "INFO"}}
