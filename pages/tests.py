@@ -117,10 +117,16 @@ class Flow(TestCase):
             r = c.post("/api/pages/", json.dumps({"data": GIFT}), content_type="application/json", HTTP_HOST="khaas.wapnexus.com", HTTP_ORIGIN="https://khaas.wapnexus.com", HTTP_X_CSRFTOKEN=token)
         self.assertEqual(r.status_code, 200, r.content)
 
+    def test_home_page_shows_the_sale_price(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn('"price": 9900', html)
+        self.assertIn("data-list-price", html)
+
     def test_shop_pages_share_the_header_and_footer(self):
         for url in ("/", "/terms/", "/privacy/", "/refunds/", "/contact/"):
             r = self.client.get(url)
             self.assertContains(r, 'href="/#designs"')
+            self.assertContains(r, 'Make a page')
             self.assertContains(r, 'href="/terms/"')
             self.assertContains(r, 'href="/privacy/"')
 

@@ -3,9 +3,9 @@
 const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES} = KH;
 const $ = id => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const img = d => CFG.static + 'img/' + d + '.jpg', price = '₹' + (CFG.price / 100).toLocaleString('en-IN');
+const img = d => CFG.static + 'img/' + d + '.jpg', rupees = n => '₹' + (n / 100).toLocaleString('en-IN'), price = rupees(CFG.price), listPrice = CFG.listPrice > CFG.price ? rupees(CFG.listPrice) : '';
 const KEY = 'khaas-draft';
-const blank = () => ({step:1, design:'garden', rel:'wife', occ:'just', to:'', from:'', pet:'', dateKind:'', date:'', song:'', photo:'', by:{}, token:'', edit:false});
+const blank = () => ({step:1, design:'garden', rel:'boyfriend', occ:'just', to:'', from:'', pet:'', dateKind:'', date:'', song:'', photo:'', by:{}, token:'', edit:false});
 let S = blank(), peek = null, frameUp = false, sample = null, busy = false, timer;
 
 /* ---- remembering the draft on this device ---- */
@@ -50,8 +50,9 @@ const chips = (list, cur, name) => list.map(r => `<button type="button" class="c
 function home() {
   $('hrel').innerHTML = chips(RELS, S.pick, 'hr');
   $('tags').innerHTML = chips(TAGS, tag, 'tag');
-  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || DESIGNS[k].tags.includes(tag)).map(k => [k, DESIGNS[k]]).map(([k, d]) => `<article class="d"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Use this</a><button class="text" data-sample="${k}">See sample</button></div></article>`).join('');
+  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || DESIGNS[k].tags.includes(tag)).map(k => [k, DESIGNS[k]]).map(([k, d]) => `<article class="d"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Make this</a><button class="text" data-sample="${k}">See sample</button></div></article>`).join('');
   $$('[data-price]').forEach(e => e.textContent = price);
+  $$('[data-list-price]').forEach(e => { e.textContent = listPrice; e.hidden = !listPrice });
 }
 $('home').addEventListener('click', e => {
   const r = e.target.closest('[data-hr]'), s = e.target.closest('[data-sample]');
@@ -92,11 +93,11 @@ function form() {
     <p class="err" id="err" role="alert"></p>${next(S.edit ? 'Next: save' : 'Next: preview')}`
   : `
     <h2>${S.edit ? 'Save your changes' : 'Ready when you are'}</h2>
-    <p>Open the preview and tap through the whole page, the way ${esc(S.to || 'they')} will. The PREVIEW mark goes away ${S.edit ? 'on the live page' : 'once you pay'}.</p>
+    <p>Open the preview and tap through the whole page, the way ${esc(S.to || 'they')} will. The preview mark goes away ${S.edit ? 'on the live page' : 'once you pay'}.</p>
     <button type="button" class="btn line" data-full>Open full preview</button>
-    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${price}</b></div>`}
+    <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${listPrice ? `<s class="was">${listPrice}</s>` : ''}${price}</b></div>`}
       <p class="err" id="err" role="alert"></p>
-      <button type="button" class="btn" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription.</small>'}</div>`;
+      <button type="button" class="btn pink" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription.</small>'}</div>`;
 }
 /* Brings the chosen design into view in the picker. */
 function showPick() { const z = $$('.dz')[0], a = z?.querySelector('[aria-pressed=true]'); if (a) z.scrollLeft = a.offsetLeft - z.offsetLeft - (z.clientWidth - a.offsetWidth) / 2 }
@@ -173,7 +174,7 @@ async function pay() {
     if (o.paid) return finish(o);
     if (o.mock) { if (await mock()) finish(await api('pay/mock/', 'POST', {order_id:o.order_id})); return }
     await loadRzp();
-    const opt = {key:o.key, order_id:o.order_id, amount:o.amount, currency:o.currency, name:CFG.site, description:DESIGNS[S.design].name, theme:{color:'#d5145f'}};
+    const opt = {key:o.key, order_id:o.order_id, amount:o.amount, currency:o.currency, name:CFG.site, description:DESIGNS[S.design].name, theme:{color:'#c43b6e'}};
     // Instagram and Facebook's in-app browsers block the pop-up window, so use a full-page redirect there.
     if (/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent)) { new Razorpay({...opt, callback_url:location.origin + '/pay/callback/', redirect:true}).open(); return }
     const res = await new Promise((ok, no) => { const r = new Razorpay({...opt, handler:ok, modal:{ondismiss:() => ok(null)}}); r.open() });
@@ -190,7 +191,7 @@ let paid = null;
 function finish(p) { paid = {...p, design:S.design, to:S.to, gift:gift()}; if (!p.demo) { S = blank(); save() } location.hash = 'done'; route() }
 function doneView() {
   const p = paid, msg = `I made something for you. Open it when you have a quiet minute: ${p.url}`;
-  $('fin').innerHTML = `<div class="ph"><img src="${img(p.design)}" alt=""></div><h2>${esc(p.to)}'s page is live</h2><p>${p.demo ? 'On the real site, this is where your customer gets their link.' : 'Send this link whenever the moment is right.'}</p>
+  $('fin').innerHTML = `<div class="ph"><img src="${img(p.design)}" alt=""></div><h2>${esc(p.to)}'s page is ready</h2><p>${p.demo ? 'On the real site, this is where your customer gets their link.' : 'Send this link whenever the moment feels right.'}</p>
     <div class="link"><input id="url" readonly aria-label="Your link" value="${esc(p.url)}"><button class="btn pink" id="copy">Copy</button></div>
     <div class="row"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a>${p.demo ? '<button class="btn line" id="seeit">See the page</button>' : `<a class="btn line" href="${esc(p.url)}" target="_blank" rel="noopener">See the page</a>`}</div>
     ${p.manage ? `<p class="hint">To fix something later, keep this private edit link. Do not share it.<br><a href="${esc(p.manage)}" style="overflow-wrap:anywhere">${esc(p.manage)}</a></p><button class="text" id="edit">Edit the page now</button>` : ''}<a class="text" href="#home">Make another page</a>`;
@@ -208,6 +209,7 @@ function route() {
   const h = location.hash.slice(1), m = /^create-(\w+)$/.exec(h), make = m && DESIGNS[m[1]], done = h === 'done' && paid;
   if (sample) hidePreview(); hidePreview();
   $('home').hidden = !!(make || done); $('create').hidden = !make; $('done').hidden = !done;
+  const shopBar = document.querySelector('body > header.bar'); if (shopBar) shopBar.hidden = !!make;
   if (make) { if (S.design !== m[1]) { S.design = m[1]; S.step = 1 } openFrame(); form(); showPick(); scrollTo(0, 0); preview(0) }
   else if (done) { doneView(); scrollTo(0, 0) }
   else { if (S.edit) { S = blank(); save() } home(); if (!h || h === 'home') scrollTo(0, 0); else document.getElementById(h)?.scrollIntoView() }

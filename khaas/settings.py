@@ -15,7 +15,8 @@ if not SECRET_KEY:
 # ---- the shop ----
 SITE_NAME = env("SITE_NAME", "Khaas")
 BASE_URL = env("BASE_URL", "http://localhost:8000").rstrip("/")
-PRICE_PAISE = int(env("PRICE_PAISE", "9900"))          # 9900 = Rs 99
+PRICE_PAISE = int(env("PRICE_PAISE", "24900"))         # 24900 = Rs 249, the amount charged
+LIST_PRICE_PAISE = int(env("LIST_PRICE_PAISE", "29900"))  # 29900 = Rs 299, shown struck through
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", "")
 BUSINESS_NAME = env("BUSINESS_NAME") or SITE_NAME
 BUSINESS_ADDRESS = env("BUSINESS_ADDRESS", "")

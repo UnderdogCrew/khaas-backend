@@ -26,9 +26,9 @@ const DESIGNS = {
 };
 
 const RELS = [
-  ['wife','Wife','partner'],['husband','Husband','partner'],['girlfriend','Girlfriend','partner'],['boyfriend','Boyfriend','partner'],
-  ['mother','Mother','parent'],['father','Father','parent'],['sister','Sister','sibling'],['brother','Brother','sibling'],
-  ['daughter','Daughter','child'],['son','Son','child'],['friend','Friend','friend'],['other','Someone else','friend']
+  ['boyfriend','Boyfriend','partner'],['husband','Husband','partner'],['mother','Mother','parent'],['sister','Sister','sibling'],['friend','Friend','friend'],
+  ['girlfriend','Girlfriend','partner'],['wife','Wife','partner'],['father','Father','parent'],['brother','Brother','sibling'],
+  ['daughter','Daughter','child'],['son','Son','child'],['other','Someone else','friend']
 ];
 
 const OCC = [

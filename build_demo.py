@@ -13,7 +13,7 @@ shutil.rmtree(out / 'fonts')
 def expand(html):
     return re.sub(r'\{%\s*include\s+"([^"]+)"\s*%\}', lambda m: expand((here / "templates" / m[1]).read_text()), html)
 h = expand((here / "templates/home.html").read_text())
-cfg = {"demo": True, "static": "", "site": "Khaas", "price": 9900, "sampleUrl": "https://your-site.example/p/sample-link"}
+cfg = {"demo": True, "static": "", "site": "Khaas", "price": 24900, "listPrice": 29900, "sampleUrl": "https://your-site.example/p/sample-link"}
 h = re.sub(r'<meta property="og:.*\n', "", h).replace("{% load static %}", "").replace("{{ SITE_NAME }}", "Khaas")
 h = re.sub(r"\{% static '([^']+)' %\}", r"\1", h)
 h = h.replace('{{ config|json_script:"cfg" }}', f'<script id="cfg" type="application/json">{json.dumps(cfg)}</script>')

@@ -63,7 +63,7 @@ def limit(request, name, most):
 
 # ---- screens ----
 def shop(request, **extra):
-    cfg = {"api": "/api/", "static": static(""), "site": settings.SITE_NAME, "price": settings.PRICE_PAISE, **extra}
+    cfg = {"api": "/api/", "static": static(""), "site": settings.SITE_NAME, "price": settings.PRICE_PAISE, "listPrice": settings.LIST_PRICE_PAISE, **extra}
     return render(request, "home.html", {"config": cfg})
 
 

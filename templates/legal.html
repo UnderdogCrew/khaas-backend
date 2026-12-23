@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ name|title }} | {{ SITE_NAME }}</title><link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}"></head>
+{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ name|title }} | {{ SITE_NAME }}</title><link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=foot3"></head>
 <body>{% include "header.html" %}<main class="in legal">
 {# Starting drafts. Have them checked before you go live. #}
 {% if name == "terms" %}<h1>Terms</h1>
