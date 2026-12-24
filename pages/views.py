@@ -73,6 +73,13 @@ def home(request):
 
 
 @ensure_csrf_cookie
+@require_GET
+def order_history(request):
+    cfg = {"api": "/api/", "static": static(""), "site": settings.SITE_NAME, "price": settings.PRICE_PAISE, "user": account.me(request)}
+    return render(request, "orders.html", {"config": cfg})
+
+
+@ensure_csrf_cookie
 def manage(request, token):
     p = get_object_or_404(Page, token=token)
     r = shop(request, **({"manage": info(p)} if p.paid_at else {}))

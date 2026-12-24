@@ -1,6 +1,6 @@
 # Khaas
 
-People choose a feeling and a design, add names, messages, a photo, a date and a song, see the page live, pay with Razorpay, and get a link to share. Login with a mobile number is optional. Logged-in customers see their paid pages under My pages.
+People choose a feeling and a design, add names, messages, a photo, a date and a song, see the page live, pay with Razorpay, and get a link to share. Login with a mobile number is optional. Logged-in customers see their paid pages under Order History.
 
 ## Run it on your computer
 

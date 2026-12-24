@@ -17,12 +17,25 @@ a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{c
 .text{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .eye{font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--pink);margin-bottom:10px}
 
-.bar{background:#fffdfc;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15}
-.nav{display:flex;align-items:center;justify-content:space-between;padding-block:14px;gap:12px}
-.navr{display:flex;align-items:center;gap:16px}
-.logo{font:400 30px/1 var(--disp);text-decoration:none;color:var(--pink)}
-.nav a:not(.logo):not(.btn),.navlogin{min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:var(--deep);text-decoration:none;position:relative;z-index:2}
-.navcta{min-height:42px;padding:6px 16px;font-size:15px}
+.bar{background:#fffdfccc;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:15;backdrop-filter:blur(14px)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding-block:12px;gap:18px;position:relative}
+.logo{font:400 28px/1 var(--disp);text-decoration:none;color:var(--pink);flex:0 0 auto}
+.navlinks{display:flex;align-items:center;justify-content:center;gap:4px 22px;flex:1}
+.navact{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.navlinks a,.navlogin{min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:#7a5564;text-decoration:none;padding:0 2px}
+.navlinks a:hover,.navlogin:hover{color:var(--deep)}
+.navlogin{padding:0 10px}
+.navcta{min-height:42px;padding:6px 18px;font-size:15px;box-shadow:0 8px 18px #c43b6e33}
+.navmenu{display:none;width:44px;height:44px;place-items:center;gap:5px;border-radius:12px}
+.navmenu span{display:block;width:18px;height:2px;background:var(--deep);border-radius:2px}
+@media(max-width:900px){
+  .navlinks{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;gap:0;background:#fffdfc;border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 16px 36px #5a24381a;z-index:20}
+  .navlinks a{padding:0 12px;border-radius:12px}
+  .navlinks a:hover{background:var(--blush)}
+  body.navopen .navlinks{display:flex}
+  .navcta{display:none}
+  .navmenu{display:grid}
+}
 .hero{background:linear-gradient(180deg,#fff7f8 0%,#ffe8ef 72%,var(--cream) 100%);color:var(--ink);overflow:hidden}
 .hero .g{display:grid;gap:30px;align-items:end;padding-block:36px 0}
 .hero h1{font-size:clamp(36px,6.4vw,56px);max-width:13em;line-height:1.12}
@@ -39,8 +52,6 @@ a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{c
 .fan .ph{position:absolute;width:46%;max-width:220px;left:50%;translate:-50% 0;top:20px}
 .fan .ph:nth-child(1){rotate:-11deg;left:23%;top:64px}.fan .ph:nth-child(2){rotate:11deg;left:77%;top:64px}
 @media(min-width:900px){.hero .g{grid-template-columns:1fr 1fr}.hero .t{padding-bottom:48px;align-self:center}.fan{height:420px}}
-@media(max-width:860px){header.bar .nav a[href="/#how"]{display:none}}
-@media(max-width:640px){header.bar .nav a[href="/#designs"]:not(.navcta){display:none}.navr{gap:10px}}
 
 .sec{padding-block:clamp(48px,8vw,88px)}
 .sec>.in>p.sub{color:var(--soft);margin-top:8px;max-width:38em}
@@ -149,10 +160,31 @@ dialog{border:0;border-radius:22px;padding:26px;max-width:min(400px,90vw);color:
 .loginx{position:absolute;right:16px;top:12px;font-weight:600;color:var(--soft);z-index:1}
 .login form{position:relative}
 @media(max-height:560px){.login{padding:12px 16px 12px}.login h3{font-size:22px}.login .f{gap:4px;margin-top:6px}}
-.orders{padding-block:44px 80px;display:grid;gap:12px;scroll-margin-top:90px}
-#orders{padding-top:8px}
-.order{display:grid;grid-template-columns:92px 1fr;gap:16px;background:#fff;border-radius:24px;padding:14px;box-shadow:0 10px 24px #c43b6e12;align-items:center}
-.order img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:16px}
-.order h3{font-size:26px}
-.order .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#orders-list{display:grid;gap:14px;margin-top:10px}
+.histpage{background:#fff8f6;min-height:100dvh}
+.histbar{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:10px 12px;background:#fffdfcf2;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.histbar h1{font:700 18px/1.2 "Mukta Vaani",system-ui,sans-serif;text-align:center;color:var(--ink)}
+.histback{width:44px;height:44px;display:grid;place-items:center;border-radius:999px;color:var(--soft);text-decoration:none}
+.histback:hover{background:var(--blush);color:var(--deep)}
+.histfilters{display:flex;gap:8px;overflow-x:auto;padding:16px max(16px,4vw);scrollbar-width:none}
+.histfilters::-webkit-scrollbar{display:none}
+.histfilters .chip{flex:0 0 auto;min-height:40px;padding:6px 16px;font-size:14px;background:#fde8ef;color:#7a5564;box-shadow:none}
+.histfilters .chip[aria-pressed=true]{background:var(--pink);color:#fff}
+.histmain{width:min(520px,100%);margin:0 auto;padding:0 16px 48px;flex:1;display:flex;flex-direction:column}
+.histload{text-align:center;color:var(--soft);padding:48px 0}
+.histempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:48px 12px;color:var(--soft)}
+.histempty svg{color:#c9a3b0}
+.histempty .btn{min-height:44px;padding:8px 20px;font-size:15px}
+.histlist{display:grid;gap:10px;padding-top:4px}
+.histcard{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;background:#fff;border:1px solid #f0d4dc;box-shadow:0 6px 16px #c43b6e0d;text-align:left}
+.histcard:hover{background:#fff7fa}
+.histcard img{width:52px;height:52px;object-fit:cover;object-position:top;border-radius:14px;flex:0 0 auto}
+.histcard span{min-width:0;flex:1;display:grid;gap:2px}
+.histcard b{font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.histcard small{font-size:13px;color:var(--soft)}
+.histcard svg{flex:0 0 auto;color:#c9a3b0}
+.histout{text-align:center;margin-top:18px}
+.share{border:0;border-radius:28px;padding:22px 18px 18px;max-width:min(420px,92vw);width:100%;color:var(--ink)}
+.share h3{font-size:24px;margin:4px 28px 8px 0}
+.share .link{margin:14px 0}
+.share .row{margin-top:8px}
+.share form{position:relative}

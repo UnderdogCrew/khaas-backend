@@ -4,6 +4,7 @@ from pages import views as v
 
 urlpatterns = [
     path("", v.home),
+    path("order-history/", v.order_history),
     path("manage/<str:token>/", v.manage, name="manage"),
     path("p/<str:slug>/", v.live, name="live"),
     path("p/<str:slug>/photo", v.photo, name="photo"),

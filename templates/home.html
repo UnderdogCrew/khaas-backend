@@ -6,7 +6,7 @@
 <title>{{ SITE_NAME }}</title>
 <meta name="description" content="Make a beautiful animated page for someone you love. Choose a feeling, add your words, a photo and a song, then share the link.">
 <meta property="og:title" content="Make something beautiful for someone you love"><meta property="og:image" content="{{ BASE_URL }}{% static 'img/og-garden.jpg' %}">
-<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=designs3">
+<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=hdr2">
 </head>
 <body>
 <div class="demo" id="demo" hidden>Demo: no real payment is taken, and the link at the end is a sample.</div>
@@ -60,25 +60,17 @@
   <p class="eye">A few quiet answers</p>
   <h2>Before you start</h2>
   <div class="faq">
-    <details open><summary>Do I need to log in?</summary><p>No. Login is optional. If you log in with your mobile number, your paid pages stay in My pages, even on another phone.</p></details>
-    <details><summary>Where can I see my pages?</summary><p>Open My pages after you log in. If you made a page without logging in, keep the private edit link, or log in on the same phone and we will attach that page to your number.</p></details>
+    <details open><summary>Do I need to log in?</summary><p>No. Login is optional. If you log in with your mobile number, your paid pages stay in Order History, even on another phone.</p></details>
+    <details><summary>Where can I see my pages?</summary><p>Open Order History after you log in. If you made a page without logging in, keep the private edit link, or log in on the same phone and we will attach that page to your number.</p></details>
     <details><summary>Who can see my page?</summary><p>Only people who have the link. It has a random address and we ask search engines not to list it. Anyone you send the link to can open it and forward it, so share it with care.</p></details>
     <details><summary>Can I write in Gujarati or Hindi?</summary><p>Yes. Type in any language your phone supports, including the names.</p></details>
-    <details><summary>Can I change it after paying?</summary><p>Yes. You get a private edit link along with your share link. If you are logged in, you can also open it from My pages. Changes show up on the same page straight away.</p></details>
+    <details><summary>Can I change it after paying?</summary><p>Yes. You get a private edit link along with your share link. If you are logged in, you can also open it from Order History. Changes show up on the same page straight away.</p></details>
     <details><summary>What if I pay and the link does not appear?</summary><p>Keep the page open for a minute. We also check with Razorpay in the background, and your page goes live as soon as the payment is confirmed. Reopen this site and your link will be here.</p></details>
   </div>
 </div></section>
 </div>
 
-<div id="orders" hidden>
-  <div class="in orders">
-    <p class="eye">Your pages</p>
-    <h2>My pages</h2>
-    <p class="sub" id="orders-lead">Log in to see the pages saved to your number. Login is optional.</p>
-    <div id="orders-list"></div>
-    <p class="heroact"><a class="btn pink" href="#designs">Make a page</a></p>
-  </div>
-</div>
+<div id="orders" hidden></div>
 
 <div id="create" hidden>
   <div class="bar"><div class="in"><nav class="nav"><a href="#home">Close</a><button type="button" class="navlogin" data-login>Log in</button></nav><div class="tabs" id="tabs"></div></div></div>
@@ -94,5 +86,5 @@
 
 {% include "footer.html" %}
 {{ config|json_script:"cfg" }}
-<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'copy.js' %}?v=designs1"></script><script src="{% static 'account.js' %}?v=designs1"></script><script src="{% static 'app.js' %}?v=designs1"></script>
+<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'copy.js' %}?v=hdr2"></script><script src="{% static 'account.js' %}?v=hdr2"></script><script src="{% static 'app.js' %}?v=hdr2"></script>
 </body></html>

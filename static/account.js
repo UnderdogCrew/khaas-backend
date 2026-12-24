@@ -23,7 +23,7 @@
   const notify = () => { paint(); listeners.forEach(fn => fn(user)) };
   function paint() {
     document.querySelectorAll('[data-login]').forEach(btn => {
-      btn.textContent = user.logged_in ? (user.name || 'My account') : 'Log in';
+      btn.textContent = user.logged_in ? (user.name || 'Account') : 'Log in';
     });
   }
   function show(step) {
@@ -33,7 +33,7 @@
     ($('login-err2').textContent = '');
   }
   function openLogin() {
-    if (user.logged_in) { location.href = '/#orders'; return }
+    if (user.logged_in) { location.href = '/order-history/'; return }
     show('phone');
     $('login').showModal();
     $('login-phone').focus();
@@ -47,7 +47,15 @@
     if (e.target.closest('[data-login-close]')) $('login').close();
     if (e.target.closest('[data-login-back]')) show('phone');
     const out = e.target.closest('[data-logout]');
-    if (out) { e.preventDefault(); api('auth/logout/', 'POST').then(() => { user = {logged_in: false}; notify(); if (location.hash === '#orders') location.hash = 'home' }) }
+    if (out) { e.preventDefault(); api('auth/logout/', 'POST').then(() => { user = {logged_in: false}; notify(); if (location.pathname.indexOf('/order-history') === 0) location.reload(); else if (location.hash === '#orders') location.hash = 'home' }) }
+    const menu = e.target.closest('[data-navmenu]');
+    if (menu) {
+      const open = document.body.classList.toggle('navopen');
+      menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    } else if (!e.target.closest('.navlinks')) {
+      document.body.classList.remove('navopen');
+      document.querySelector('[data-navmenu]')?.setAttribute('aria-expanded', 'false');
+    }
   });
   $('loginf')?.addEventListener('submit', async e => {
     e.preventDefault();

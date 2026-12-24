@@ -141,8 +141,11 @@ class Flow(TestCase):
             self.assertContains(r, 'href="/#designs"')
             self.assertContains(r, 'Make a page')
             self.assertContains(r, 'Log in')
+            self.assertContains(r, 'Order History')
+            self.assertContains(r, 'href="/order-history/"')
             self.assertContains(r, 'href="/terms/"')
             self.assertContains(r, 'href="/privacy/"')
+        self.assertContains(self.client.get("/order-history/"), "Order History")
 
     def test_server_and_browser_agree_on_designs(self):
         import re

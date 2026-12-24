@@ -197,7 +197,7 @@ function doneView() {
     <div class="link"><input id="url" readonly aria-label="Your link" value="${esc(p.url)}"><button class="btn pink" id="copy">Copy</button></div>
     <div class="row"><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a>${p.demo ? '<button class="btn line" id="seeit">See the page</button>' : `<a class="btn line" href="${esc(p.url)}" target="_blank" rel="noopener">See the page</a>`}</div>
     ${p.manage ? `<p class="hint">To fix something later, keep this private edit link. Do not share it.<br><a href="${esc(p.manage)}" style="overflow-wrap:anywhere">${esc(p.manage)}</a></p><button class="text" id="edit">Edit the page now</button>` : ''}
-    ${Account && !Account.user.logged_in && !p.demo ? '<p class="hint">Want these links on any phone? <button type="button" class="text" data-login>Log in</button> and we will save this page to your number.</p>' : Account?.user?.logged_in ? '<a class="text" href="#orders">See My pages</a>' : ''}
+    ${Account && !Account.user.logged_in && !p.demo ? '<p class="hint">Want these links on any phone? <button type="button" class="text" data-login>Log in</button> and we will save this page to your number.</p>' : Account?.user?.logged_in ? '<a class="text" href="/order-history/">See Order History</a>' : ''}
     <a class="text" href="#home">Make another page</a>`;
   $('copy').onclick = async () => { window.khaasTrack && khaasTrack('share', 'Copy'); try { await navigator.clipboard.writeText(p.url); $('copy').textContent = 'Copied' } catch (e) { $('url').select() } };
   $('wa').onclick = () => window.khaasTrack && khaasTrack('share', 'WhatsApp');
@@ -228,6 +228,7 @@ async function ordersView() {
 }
 function route() {
   const h = location.hash.slice(1), m = /^create-(\w+)$/.exec(h), make = m && DESIGNS[m[1]], done = h === 'done' && paid, orders = h === 'orders';
+  if (orders) { location.replace('/order-history/'); return }
   if (sample) hidePreview(); hidePreview();
   $('home').hidden = !!(make || done || orders); $('create').hidden = !make; $('done').hidden = !done; $('orders').hidden = !orders;
   const shopBar = document.querySelector('body > header.bar'); if (shopBar) shopBar.hidden = !!make;
