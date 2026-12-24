@@ -1,6 +1,6 @@
 /* Landing page, builder, payment and "your link is ready" screen. */
 {
-const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES, FEELINGS, FEEL, BADGE} = KH;
+const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES} = KH;
 const Account = window.KhaasAccount;
 const $ = id => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -39,6 +39,7 @@ const SAMPLE = {garden:['wife','Meera','Arjun','just'], sky:['girlfriend','Aisha
   lanterns:['mother','Aai','Sneha','newyear'], cake:['sister','Pooja','Varun','birthday'], balloons:['daughter','Anvi','Papa','birthday'], gifts:['wife','Kavya','Nikhil','christmas'], scratch:['brother','Yash','Diya','birthday'], kites:['friend','Harsh','Manan','uttarayan'], rangoli:['mother','Mummy','Isha','diwali'],
   cassette:['boyfriend','Aditya','Zoya','just'], postcards:['girlfriend','Tanvi','Rahul','miss'], journey:['husband','Sameer','Nisha','anniversary'], chocolates:['girlfriend','Ira','Vivaan','valentine'], bottles:['wife','Leela','Karan','miss'], newspaper:['friend','Farhan','Neha','birthday'], chat:['friend','Simran','Jay','sorry']};
 const ORDER = ['garden','sky','cake','journey','gifts','lanterns','newspaper','chocolates','kites','letters','balloons','postcards','diyas','scratch','cassette','bottles','rangoli','coupons','chat','cards'];
+const TAGS = [['all','All'],['romantic','Romantic'],['birthday','Birthday'],['festive','Festive'],['playful','Playful'],['heartfelt','Heartfelt']];
 let tag = 'all';
 function showSample(k) {
   const [rel, to, from, occ] = SAMPLE[k], s = {rel, to, from, occ, design:k};
@@ -50,11 +51,8 @@ const chips = (list, cur, name) => list.map(r => `<button type="button" class="c
 function home() {
   if (Account?.user?.logged_in && Account.user.name && !S.from) S.from = Account.user.name;
   $('hrel').innerHTML = chips(RELS, S.pick, 'hr');
-  $('tags').innerHTML = chips(FEELINGS, tag, 'tag');
-  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || (FEEL[k] || []).includes(tag)).map(k => {
-    const d = DESIGNS[k], badge = BADGE[k] || (FEELINGS.find(f => f[0] === (FEEL[k] || [])[0]) || [])[1] || '';
-    return `<article class="exp"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><div class="expb">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}<h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Create this page</a><button class="text" data-sample="${k}">See sample</button></div></div></article>`;
-  }).join('');
+  $('tags').innerHTML = chips(TAGS, tag, 'tag');
+  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || DESIGNS[k].tags.includes(tag)).map(k => [k, DESIGNS[k]]).map(([k, d]) => `<article class="d"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Make this</a><button class="text" data-sample="${k}">See sample</button></div></article>`).join('');
   $$('[data-price]').forEach(e => e.textContent = price);
 }
 $('home').addEventListener('click', e => {
@@ -214,6 +212,7 @@ function startEdit(p) {
 /* ---- which screen ---- */
 async function ordersView() {
   const box = $('orders-list'), lead = $('orders-lead');
+  if (Account) await Account.refresh();
   if (!Account?.user?.logged_in) {
     lead.textContent = 'Log in to see the pages saved to your number. Login is optional.';
     box.innerHTML = '<p><button type="button" class="btn pink" data-login>Log in</button></p>';

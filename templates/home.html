@@ -6,7 +6,7 @@
 <title>{{ SITE_NAME }}</title>
 <meta name="description" content="Make a beautiful animated page for someone you love. Choose a feeling, add your words, a photo and a song, then share the link.">
 <meta property="og:title" content="Make something beautiful for someone you love"><meta property="og:image" content="{{ BASE_URL }}{% static 'img/og-garden.jpg' %}">
-<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=exp3">
+<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=designs3">
 </head>
 <body>
 <div class="demo" id="demo" hidden>Demo: no real payment is taken, and the link at the end is a sample.</div>
@@ -21,7 +21,7 @@
       <p class="lede">Start with the feeling. Add your words, a photo and a song. They open a little page on their phone, and they can keep it.</p>
       <p class="who" id="wl">Who is it for?</p>
       <div class="chips" id="hrel" role="group" aria-labelledby="wl"></div>
-      <p class="heroact"><a class="btn pink" href="#designs">Find the right page</a></p>
+      <p class="heroact"><a class="btn pink" href="#designs">Make a page</a></p>
       <p class="trust">Opens on any phone · Private link · Preview everything before you pay · Login is optional</p>
     </div>
     <div class="fan" aria-hidden="true">
@@ -31,11 +31,11 @@
 </div></header>
 
 <section class="sec" id="designs"><div class="in">
-  <p class="eye">Made for every feeling</p>
-  <h2 id="dh">Find the right page</h2>
-  <p class="sub">Start with the feeling. Add your words, photos and memories. Send them something that feels made only for them.</p>
-  <div class="chips" id="tags" role="group" aria-label="Filter experiences"></div>
-  <div class="exps" id="cards" aria-live="polite"></div>
+  <p class="eye">Twenty little worlds</p>
+  <h2 id="dh">Pick a design they will want to open</h2>
+  <p class="sub">Each one already has words written for the person you choose. Keep them, soften them, or write your own.</p>
+  <div class="chips" id="tags" role="group" aria-label="Filter designs"></div>
+  <div class="cards" id="cards" aria-live="polite"></div>
 </div></section>
 
 <section class="sec how" id="how"><div class="in">
@@ -53,7 +53,7 @@
   <p class="amt" data-price></p>
   <div><p class="eye">One page, one payment</p><h2>A gift that feels made by hand</h2>
   <ul><li>Any of the twenty designs</li><li>Your photo, date and song included</li><li>Open it as many times as you like, on any phone</li><li>Fix a typo later without paying again</li><li>Log in if you want your pages saved to your number</li></ul>
-  <a class="btn pink" href="#designs">Choose a page</a></div>
+  <a class="btn pink" href="#designs">Choose a design</a></div>
 </div></section>
 
 <section class="sec"><div class="in">
@@ -81,7 +81,7 @@
 </div>
 
 <div id="create" hidden>
-  <div class="bar"><div class="in"><nav class="nav"><a href="#home">Close</a></nav><div class="tabs" id="tabs"></div></div></div>
+  <div class="bar"><div class="in"><nav class="nav"><a href="#home">Close</a><button type="button" class="navlogin" data-login>Log in</button></nav><div class="tabs" id="tabs"></div></div></div>
   <div class="in work">
     <form id="form" novalidate autocomplete="off"></form>
     <aside class="pv" id="pv" aria-label="Preview"><div class="x"><span id="pvt">Live preview</span><button class="btn" id="pvx" type="button">Close</button></div><div class="ph"><iframe id="pf" title="Preview of your page"></iframe></div></aside>
@@ -94,5 +94,5 @@
 
 {% include "footer.html" %}
 {{ config|json_script:"cfg" }}
-<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'copy.js' %}?v=exp1"></script><script src="{% static 'account.js' %}?v=exp1"></script><script src="{% static 'app.js' %}?v=exp1"></script>
+<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'copy.js' %}?v=designs1"></script><script src="{% static 'account.js' %}?v=designs1"></script><script src="{% static 'app.js' %}?v=designs1"></script>
 </body></html>

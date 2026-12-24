@@ -168,7 +168,7 @@ class Flow(TestCase):
         p, _ = self.draft()
         self.assertIsNone(p.owner_id)
         self.assertEqual(self.client.get("/api/orders/").status_code, 400)
-        self.assertContains(self.client.get("/"), "Find the right page")
+        self.assertContains(self.client.get("/"), "Pick a design they will want to open")
         self.assertContains(self.client.get("/"), "Login is optional")
 
     def test_login_saves_pages_to_the_number_and_lists_them(self):
