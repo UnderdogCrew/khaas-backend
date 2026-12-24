@@ -3,13 +3,13 @@ from unittest.mock import patch
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from PIL import Image
-from .models import Page, Payment
+from .models import Event, Page, Payment
 
 GIFT = {"design": "garden", "rel": "wife", "occ": "just", "to": "Meera", "from": "Arjun", "title": "A garden", "intro": "Hi", "end": "Bye", "dateKind": "", "items": [{"t": f"note {i}"} for i in range(3)]}
 sign = lambda secret, msg: hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()
 
 
-@override_settings(MOCK_PAYMENTS=False, RAZORPAY_KEY_ID="k", RAZORPAY_KEY_SECRET="s", RAZORPAY_WEBHOOK_SECRET="w", PRICE_PAISE=9900, SECURE_SSL_REDIRECT=False)
+@override_settings(MOCK_PAYMENTS=False, MOCK_OTP=True, RAZORPAY_KEY_ID="k", RAZORPAY_KEY_SECRET="s", RAZORPAY_WEBHOOK_SECRET="w", PRICE_PAISE=9900, SECURE_SSL_REDIRECT=False)
 class Flow(TestCase):
     def setUp(self):
         cache.clear()
@@ -121,12 +121,26 @@ class Flow(TestCase):
         html = self.client.get("/").content.decode()
         self.assertIn('"price": 9900', html)
         self.assertIn("data-price", html)
+        self.assertIn("track.js", html)
+
+    def test_usage_events_are_saved_without_private_edit_tokens(self):
+        r = self.send("/api/events/", {"name": "page_view", "path": "/manage/secret-token/", "label": "Khaas", "session": "sess_test_01", "props": {"hash": "#home", "to": "Meera"}})
+        self.assertEqual(r.status_code, 200, r.content)
+        ev = Event.objects.get()
+        self.assertEqual((ev.name, ev.path, ev.session), ("page_view", "/manage/", "sess_test_01"))
+        self.assertEqual(ev.props, {"hash": "#home"})
+        self.assertEqual(self.send("/api/events/", {"name": "hack", "path": "/", "session": "sess_test_01"}).status_code, 400)
+        self.assertContains(self.client.get("/privacy/"), "Usage events")
+        self.assertContains(self.client.get("/privacy/"), "track.js")
+        p, _ = self.draft(); Page.objects.filter(pk=p.pk).update(paid_at="2026-01-01T00:00Z")
+        self.assertContains(self.client.get(f"/p/{p.slug}/"), "track.js")
 
     def test_shop_pages_share_the_header_and_footer(self):
         for url in ("/", "/terms/", "/privacy/", "/refunds/", "/contact/"):
             r = self.client.get(url)
             self.assertContains(r, 'href="/#designs"')
             self.assertContains(r, 'Make a page')
+            self.assertContains(r, 'Log in')
             self.assertContains(r, 'href="/terms/"')
             self.assertContains(r, 'href="/privacy/"')
 
@@ -141,3 +155,66 @@ class Flow(TestCase):
         self.assertEqual(set(re.findall(r"^  \['(\w+)'", js.split("const OCC")[1].split("];")[0], re.M)), OCCS)
         for k in DESIGNS:
             self.assertTrue(Path(f"static/img/{k}.jpg").exists() and Path(f"static/img/og-{k}.jpg").exists(), k)
+
+    def login(self, phone="9876543210", name="Arjun", tokens=None):
+        r = self.send("/api/auth/otp/", {"phone": phone})
+        self.assertEqual(r.status_code, 200, r.content)
+        code = r.json()["dev_code"]
+        v = self.send("/api/auth/verify/", {"phone": phone, "code": code, "name": name, "tokens": tokens or []})
+        self.assertEqual(v.status_code, 200, v.content)
+        return v.json()
+
+    def test_login_is_optional_and_guest_pages_stay_unowned(self):
+        p, _ = self.draft()
+        self.assertIsNone(p.owner_id)
+        self.assertEqual(self.client.get("/api/orders/").status_code, 400)
+        self.assertContains(self.client.get("/"), "Find the right page")
+        self.assertContains(self.client.get("/"), "Login is optional")
+
+    def test_login_saves_pages_to_the_number_and_lists_them(self):
+        me = self.login()
+        self.assertEqual((me["logged_in"], me["phone"], me["name"]), (True, "9876543210", "Arjun"))
+        p, _ = self.draft()
+        p.refresh_from_db(); self.assertIsNotNone(p.owner_id)
+        self.order(p)
+        with patch("pages.razorpay._call", return_value=self.rzp()):
+            self.send("/api/pay/verify/", self.done())
+        pages = self.client.get("/api/orders/").json()["pages"]
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(pages[0]["to"], "Meera")
+        self.assertIn(p.slug, pages[0]["url"])
+        self.send("/api/auth/logout/", {})
+        self.assertEqual(self.client.get("/api/orders/").status_code, 400)
+        self.login("9876543211", "Riya")
+        self.assertEqual(self.client.get("/api/orders/").json()["pages"], [])
+
+    def test_login_claims_pages_made_on_this_phone_before_login(self):
+        p, j = self.draft()
+        self.order(p)
+        with patch("pages.razorpay._call", return_value=self.rzp()):
+            self.send("/api/pay/verify/", self.done())
+        p.refresh_from_db(); self.assertIsNone(p.owner_id)
+        self.login(tokens=[j["token"]])
+        pages = self.client.get("/api/orders/").json()["pages"]
+        self.assertEqual(pages[0]["token"], j["token"])
+        self.assertEqual(self.send("/api/auth/otp/", {"phone": "123"}).status_code, 400)
+        self.assertEqual(self.send("/api/auth/verify/", {"phone": "9876543210", "code": "000000"}).status_code, 400)
+
+    @override_settings(MOCK_OTP=False, SEND_LIVE_OTP=True, TWILIO_ACCOUNT_SID="ACxx", TWILIO_AUTH_TOKEN="tok", TWILIO_PHONE_NUMBER="+15551212")
+    def test_otp_is_sent_with_twilio(self):
+        with patch("twilio.rest.Client") as Client:
+            Client.return_value.messages.create.return_value.sid = "SMxx"
+            r = self.send("/api/auth/otp/", {"phone": "9876543210"})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertNotIn("dev_code", r.json())
+        sent = Client.return_value.messages.create.call_args.kwargs
+        self.assertEqual(sent["to"], "+919876543210")
+        self.assertEqual(sent["from_"], "+15551212")
+        self.assertRegex(sent["body"], r"^\d{6} is the OTP to verify your account with Khaas\.")
+        Client.assert_called_once_with("ACxx", "tok")
+
+    @override_settings(MOCK_OTP=False, SEND_LIVE_OTP=True, TWILIO_ACCOUNT_SID="", TWILIO_AUTH_TOKEN="", TWILIO_PHONE_NUMBER="")
+    def test_otp_needs_twilio_when_live_sms_is_on(self):
+        r = self.send("/api/auth/otp/", {"phone": "9876543210"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Login is not available", r.json()["error"])

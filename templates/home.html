@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ SITE_NAME }}</title>
-<meta name="description" content="Make a beautiful animated page for someone you love. Choose a design, add your words, a photo and a song, then share the link.">
+<meta name="description" content="Make a beautiful animated page for someone you love. Choose a feeling, add your words, a photo and a song, then share the link.">
 <meta property="og:title" content="Make something beautiful for someone you love"><meta property="og:image" content="{{ BASE_URL }}{% static 'img/og-garden.jpg' %}">
-<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=fin1">
+<link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=exp3">
 </head>
 <body>
 <div class="demo" id="demo" hidden>Demo: no real payment is taken, and the link at the end is a sample.</div>
@@ -17,12 +17,12 @@
   <div class="g">
     <div class="t">
       <p class="eye">A personal gift, ready in minutes</p>
-      <h1>Make something beautiful for someone you love</h1>
-      <p class="lede">Choose a design, add your words, a photo and a song. They open a little page on their phone, and they can keep it.</p>
+      <h1>Make something personal for someone you love</h1>
+      <p class="lede">Start with the feeling. Add your words, a photo and a song. They open a little page on their phone, and they can keep it.</p>
       <p class="who" id="wl">Who is it for?</p>
       <div class="chips" id="hrel" role="group" aria-labelledby="wl"></div>
-      <p class="heroact"><a class="btn pink" href="#designs">Make a page</a></p>
-      <p class="trust">Opens on any phone · Private link · Preview everything before you pay</p>
+      <p class="heroact"><a class="btn pink" href="#designs">Find the right page</a></p>
+      <p class="trust">Opens on any phone · Private link · Preview everything before you pay · Login is optional</p>
     </div>
     <div class="fan" aria-hidden="true">
       <div class="ph"><img src="{% static 'img/cake.jpg' %}" alt=""></div><div class="ph"><img src="{% static 'img/sky.jpg' %}" alt=""></div><div class="ph"><img src="{% static 'img/garden.jpg' %}" alt=""></div>
@@ -31,40 +31,53 @@
 </div></header>
 
 <section class="sec" id="designs"><div class="in">
-  <p class="eye">Twenty little worlds</p>
-  <h2 id="dh">Pick a design they will want to open</h2>
-  <p class="sub">Each one already has words written for the person you choose. Keep them, soften them, or write your own.</p>
-  <div class="chips" id="tags" role="group" aria-label="Filter designs"></div>
-  <div class="cards" id="cards" aria-live="polite"></div>
+  <p class="eye">Made for every feeling</p>
+  <h2 id="dh">Find the right page</h2>
+  <p class="sub">Start with the feeling. Add your words, photos and memories. Send them something that feels made only for them.</p>
+  <div class="chips" id="tags" role="group" aria-label="Filter experiences"></div>
+  <div class="exps" id="cards" aria-live="polite"></div>
 </div></section>
 
-<section class="sec how"><div class="in">
+<section class="sec how" id="how"><div class="in">
   <p class="eye">Simple, and a little magical</p>
-  <h2>How it works</h2>
+  <h2>Make something meaningful in minutes</h2>
   <ol class="steps">
-    <li><span class="n">1</span><h3>Tell us about them</h3><p>Their name, yours, the occasion, and if you like, a photo, a date and your song.</p></li>
-    <li><span class="n">2</span><h3>Watch it come alive</h3><p>Your page is drawn as you type. Try every tap and change every line before you pay.</p></li>
-    <li><span class="n">3</span><h3>Send the link</h3><p>Pay by UPI, card or netbanking. The page goes live, and the link is yours to share.</p></li>
+    <li><span class="n">1</span><h3>Choose the feeling</h3><p>Birthday, love, sorry, thank you, a festival, or just because.</p></li>
+    <li><span class="n">2</span><h3>Add the personal bits</h3><p>Their name, your words, a photo, a date and your song.</p></li>
+    <li><span class="n">3</span><h3>Preview their page</h3><p>Walk through every tap and change every line before you pay.</p></li>
+    <li><span class="n">4</span><h3>Share the link</h3><p>Pay once. The page goes live, and the link is yours to send.</p></li>
   </ol>
 </div></section>
 
 <section class="sec price"><div class="in">
   <p class="amt" data-price></p>
   <div><p class="eye">One page, one payment</p><h2>A gift that feels made by hand</h2>
-  <ul><li>Any of the twenty designs</li><li>Your photo, date and song included</li><li>Open it as many times as you like, on any phone</li><li>Fix a typo later without paying again</li></ul>
-  <a class="btn pink" href="#designs">Choose a design</a></div>
+  <ul><li>Any of the twenty designs</li><li>Your photo, date and song included</li><li>Open it as many times as you like, on any phone</li><li>Fix a typo later without paying again</li><li>Log in if you want your pages saved to your number</li></ul>
+  <a class="btn pink" href="#designs">Choose a page</a></div>
 </div></section>
 
 <section class="sec"><div class="in">
   <p class="eye">A few quiet answers</p>
   <h2>Before you start</h2>
   <div class="faq">
-    <details open><summary>Who can see my page?</summary><p>Only people who have the link. It has a random address and we ask search engines not to list it. Anyone you send the link to can open it and forward it, so share it with care.</p></details>
+    <details open><summary>Do I need to log in?</summary><p>No. Login is optional. If you log in with your mobile number, your paid pages stay in My pages, even on another phone.</p></details>
+    <details><summary>Where can I see my pages?</summary><p>Open My pages after you log in. If you made a page without logging in, keep the private edit link, or log in on the same phone and we will attach that page to your number.</p></details>
+    <details><summary>Who can see my page?</summary><p>Only people who have the link. It has a random address and we ask search engines not to list it. Anyone you send the link to can open it and forward it, so share it with care.</p></details>
     <details><summary>Can I write in Gujarati or Hindi?</summary><p>Yes. Type in any language your phone supports, including the names.</p></details>
-    <details><summary>Can I change it after paying?</summary><p>Yes. You get a private edit link along with your share link. Changes show up on the same page straight away.</p></details>
+    <details><summary>Can I change it after paying?</summary><p>Yes. You get a private edit link along with your share link. If you are logged in, you can also open it from My pages. Changes show up on the same page straight away.</p></details>
     <details><summary>What if I pay and the link does not appear?</summary><p>Keep the page open for a minute. We also check with Razorpay in the background, and your page goes live as soon as the payment is confirmed. Reopen this site and your link will be here.</p></details>
   </div>
 </div></section>
+</div>
+
+<div id="orders" hidden>
+  <div class="in orders">
+    <p class="eye">Your pages</p>
+    <h2>My pages</h2>
+    <p class="sub" id="orders-lead">Log in to see the pages saved to your number. Login is optional.</p>
+    <div id="orders-list"></div>
+    <p class="heroact"><a class="btn pink" href="#designs">Make a page</a></p>
+  </div>
 </div>
 
 <div id="create" hidden>
@@ -81,5 +94,5 @@
 
 {% include "footer.html" %}
 {{ config|json_script:"cfg" }}
-<script src="{% static 'copy.js' %}?v=price1"></script><script src="{% static 'app.js' %}?v=price1"></script>
+<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'copy.js' %}?v=exp1"></script><script src="{% static 'account.js' %}?v=exp1"></script><script src="{% static 'app.js' %}?v=exp1"></script>
 </body></html>

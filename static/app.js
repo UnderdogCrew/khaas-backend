@@ -1,6 +1,7 @@
 /* Landing page, builder, payment and "your link is ready" screen. */
 {
-const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES} = KH;
+const CFG = JSON.parse(document.getElementById('cfg').textContent), {DESIGNS, RELS, OCC, DATES, FEELINGS, FEEL, BADGE} = KH;
+const Account = window.KhaasAccount;
 const $ = id => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const img = d => CFG.static + 'img/' + d + '.jpg', rupees = n => '₹' + (n / 100).toLocaleString('en-IN'), price = rupees(CFG.price);
@@ -38,7 +39,6 @@ const SAMPLE = {garden:['wife','Meera','Arjun','just'], sky:['girlfriend','Aisha
   lanterns:['mother','Aai','Sneha','newyear'], cake:['sister','Pooja','Varun','birthday'], balloons:['daughter','Anvi','Papa','birthday'], gifts:['wife','Kavya','Nikhil','christmas'], scratch:['brother','Yash','Diya','birthday'], kites:['friend','Harsh','Manan','uttarayan'], rangoli:['mother','Mummy','Isha','diwali'],
   cassette:['boyfriend','Aditya','Zoya','just'], postcards:['girlfriend','Tanvi','Rahul','miss'], journey:['husband','Sameer','Nisha','anniversary'], chocolates:['girlfriend','Ira','Vivaan','valentine'], bottles:['wife','Leela','Karan','miss'], newspaper:['friend','Farhan','Neha','birthday'], chat:['friend','Simran','Jay','sorry']};
 const ORDER = ['garden','sky','cake','journey','gifts','lanterns','newspaper','chocolates','kites','letters','balloons','postcards','diyas','scratch','cassette','bottles','rangoli','coupons','chat','cards'];
-const TAGS = [['all','All'],['romantic','Romantic'],['birthday','Birthday'],['festive','Festive'],['playful','Playful'],['heartfelt','Heartfelt']];
 let tag = 'all';
 function showSample(k) {
   const [rel, to, from, occ] = SAMPLE[k], s = {rel, to, from, occ, design:k};
@@ -48,9 +48,13 @@ function showSample(k) {
 /* ---- landing ---- */
 const chips = (list, cur, name) => list.map(r => `<button type="button" class="chip" data-${name}="${r[0]}" aria-pressed="${r[0] === cur}">${esc(r[1])}</button>`).join('');
 function home() {
+  if (Account?.user?.logged_in && Account.user.name && !S.from) S.from = Account.user.name;
   $('hrel').innerHTML = chips(RELS, S.pick, 'hr');
-  $('tags').innerHTML = chips(TAGS, tag, 'tag');
-  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || DESIGNS[k].tags.includes(tag)).map(k => [k, DESIGNS[k]]).map(([k, d]) => `<article class="d"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Make this</a><button class="text" data-sample="${k}">See sample</button></div></article>`).join('');
+  $('tags').innerHTML = chips(FEELINGS, tag, 'tag');
+  $('cards').innerHTML = ORDER.filter(k => tag === 'all' || (FEEL[k] || []).includes(tag)).map(k => {
+    const d = DESIGNS[k], badge = BADGE[k] || (FEELINGS.find(f => f[0] === (FEEL[k] || [])[0]) || [])[1] || '';
+    return `<article class="exp"><button class="shot" data-sample="${k}" aria-label="See a sample of ${d.name}"><img src="${img(k)}" alt="" loading="lazy" width="390" height="700"></button><div class="expb">${badge ? `<span class="badge">${esc(badge)}</span>` : ''}<h3>${d.name}</h3><p>${d.blurb}</p><div class="a"><a class="btn pink" href="#create-${k}">Create this page</a><button class="text" data-sample="${k}">See sample</button></div></div></article>`;
+  }).join('');
   $$('[data-price]').forEach(e => e.textContent = price);
 }
 $('home').addEventListener('click', e => {
@@ -72,7 +76,8 @@ function form() {
     <h2>Who is this for?</h2>
     <div><span class="lab">Design</span><div class="dz">${ORDER.map(k => [k, DESIGNS[k]]).map(([k, d]) => `<button type="button" data-design="${k}" aria-pressed="${k === S.design}"><img src="${img(k)}" alt="" loading="lazy">${d.name}</button>`).join('')}</div></div>
     <fieldset class="f"><legend>They are my</legend><div class="chips">${chips(RELS, S.rel, 'rel')}</div></fieldset>
-    <div class="two">${fld('to', 'Their name', S.to, {ph:'Meera', max:24})}${fld('from', 'Your name', S.from, {ph:'Arjun', max:30})}</div>
+    <div class="two">${fld('to', 'Their name', S.to, {ph:'Meera', max:24})}${fld('from', 'Your name', S.from || Account?.user?.name || '', {ph:'Arjun', max:30})}</div>
+    ${Account && !Account.user.logged_in && !CFG.demo ? '<p class="hint">Login is optional. <button type="button" class="text" data-login>Log in</button> if you want this page saved to your number.</p>' : ''}
     ${fld('pet', 'What you call them (optional)', S.pet, {ph:'jaan, Mummy, didi', max:24, hint:'Shown on the opening screen instead of their name.'})}
     <div class="f"><label for="occ">Occasion</label><select id="occ" data-k="occ">${KH.occFor(S.rel).map(o => `<option value="${o[0]}"${o[0] === S.occ ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>
     <div class="two"><div class="f"><label for="dateKind">A special date (optional)</label><select id="dateKind" data-k="dateKind">${DATES.map(o => `<option value="${o[0]}"${o[0] === S.dateKind ? ' selected' : ''}>${o[1]}</option>`).join('')}</select><small>Shows a live count of days at the end.</small></div>
@@ -96,7 +101,7 @@ function form() {
     <button type="button" class="btn line" data-full>Open full preview</button>
     <div class="pay">${S.edit ? '' : `<div class="tot"><span>${D.name}, for ${esc(S.to)}</span><b>${price}</b></div>`}
       <p class="err" id="err" role="alert"></p>
-      <button type="button" class="btn pink" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription.</small>'}</div>`;
+      <button type="button" class="btn pink" data-pay>${S.edit ? 'Save changes' : `Pay ${price} and get the link`}</button>${S.edit ? '' : '<small>Paid securely through Razorpay. One payment, no subscription. Login is optional.</small>'}</div>`;
 }
 /* Brings the chosen design into view in the picker. */
 function showPick() { const z = $$('.dz')[0], a = z?.querySelector('[aria-pressed=true]'); if (a) z.scrollLeft = a.offsetLeft - z.offsetLeft - (z.clientWidth - a.offsetWidth) / 2 }
@@ -144,7 +149,7 @@ $('form').addEventListener('click', e => {
   else if ('next' in a) return goStep(S.step + 1);
   else if ('peek' in a) return showPreview();
   else if ('full' in a) { peek = null; send(); return showPreview(true) }
-  else if ('pay' in a) return pay();
+  else if ('pay' in a) { if (!S.edit) window.khaasTrack && khaasTrack('pay', 'Pay', {design:S.design, rel:S.rel, step:String(S.step)}); return pay() }
   else return;
   save(); preview(0);
 });
@@ -187,14 +192,17 @@ async function pay() {
 
 /* ---- link ready ---- */
 let paid = null;
-function finish(p) { paid = {...p, design:S.design, to:S.to, gift:gift()}; if (!p.demo) { S = blank(); save() } location.hash = 'done'; route() }
+function finish(p) { const editing = S.edit; paid = {...p, design:S.design, to:S.to, gift:gift()}; if (p.token) Account?.remember(p.token); if (!p.demo) { S = blank(); save() } if (!editing) window.khaasTrack && khaasTrack('paid', 'Page ready', {design:paid.design}); location.hash = 'done'; route() }
 function doneView() {
   const p = paid, msg = `I made something for you. Open it when you have a quiet minute: ${p.url}`;
   $('fin').innerHTML = `<div class="ph"><img src="${img(p.design)}" alt=""></div><h2>${esc(p.to)}'s page is ready</h2><p>${p.demo ? 'On the real site, this is where your customer gets their link.' : 'Send this link whenever the moment feels right.'}</p>
     <div class="link"><input id="url" readonly aria-label="Your link" value="${esc(p.url)}"><button class="btn pink" id="copy">Copy</button></div>
-    <div class="row"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a>${p.demo ? '<button class="btn line" id="seeit">See the page</button>' : `<a class="btn line" href="${esc(p.url)}" target="_blank" rel="noopener">See the page</a>`}</div>
-    ${p.manage ? `<p class="hint">To fix something later, keep this private edit link. Do not share it.<br><a href="${esc(p.manage)}" style="overflow-wrap:anywhere">${esc(p.manage)}</a></p><button class="text" id="edit">Edit the page now</button>` : ''}<a class="text" href="#home">Make another page</a>`;
-  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(p.url); $('copy').textContent = 'Copied' } catch (e) { $('url').select() } };
+    <div class="row"><a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a>${p.demo ? '<button class="btn line" id="seeit">See the page</button>' : `<a class="btn line" href="${esc(p.url)}" target="_blank" rel="noopener">See the page</a>`}</div>
+    ${p.manage ? `<p class="hint">To fix something later, keep this private edit link. Do not share it.<br><a href="${esc(p.manage)}" style="overflow-wrap:anywhere">${esc(p.manage)}</a></p><button class="text" id="edit">Edit the page now</button>` : ''}
+    ${Account && !Account.user.logged_in && !p.demo ? '<p class="hint">Want these links on any phone? <button type="button" class="text" data-login>Log in</button> and we will save this page to your number.</p>' : Account?.user?.logged_in ? '<a class="text" href="#orders">See My pages</a>' : ''}
+    <a class="text" href="#home">Make another page</a>`;
+  $('copy').onclick = async () => { window.khaasTrack && khaasTrack('share', 'Copy'); try { await navigator.clipboard.writeText(p.url); $('copy').textContent = 'Copied' } catch (e) { $('url').select() } };
+  $('wa').onclick = () => window.khaasTrack && khaasTrack('share', 'WhatsApp');
   if ($('seeit')) $('seeit').onclick = () => { sample = p.gift; document.body.append($('pv')); frameUp = false; showPreview(true) };
   if ($('edit')) $('edit').onclick = () => startEdit(p);
 }
@@ -204,13 +212,29 @@ function startEdit(p) {
 }
 
 /* ---- which screen ---- */
+async function ordersView() {
+  const box = $('orders-list'), lead = $('orders-lead');
+  if (!Account?.user?.logged_in) {
+    lead.textContent = 'Log in to see the pages saved to your number. Login is optional.';
+    box.innerHTML = '<p><button type="button" class="btn pink" data-login>Log in</button></p>';
+    return;
+  }
+  lead.innerHTML = `Saved to ${esc(Account.user.phone)}${Account.user.name ? ' · ' + esc(Account.user.name) : ''}. <button type="button" class="text" data-logout>Log out</button>`;
+  box.innerHTML = '<p class="hint">Loading your pages…</p>';
+  try {
+    const {pages} = await api('orders/');
+    box.innerHTML = pages.length ? pages.map(p => `<article class="order"><img src="${img(p.design)}" alt=""><div><h3>${esc(DESIGNS[p.design]?.name || 'Page')} for ${esc(p.to || 'them')}</h3><p class="hint">From ${esc(p.from || 'you')}</p><div class="a"><a class="btn pink" href="${esc(p.url)}" target="_blank" rel="noopener">Open page</a><button type="button" class="btn line" data-edit-order="${esc(p.token)}">Edit</button></div></div></article>`).join('') : '<p>No paid pages yet. Make one, and it will show up here.</p>';
+    $$('[data-edit-order]').forEach(b => b.onclick = () => { const p = pages.find(x => x.token === b.dataset.editOrder); if (p) startEdit(p) });
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>` }
+}
 function route() {
-  const h = location.hash.slice(1), m = /^create-(\w+)$/.exec(h), make = m && DESIGNS[m[1]], done = h === 'done' && paid;
+  const h = location.hash.slice(1), m = /^create-(\w+)$/.exec(h), make = m && DESIGNS[m[1]], done = h === 'done' && paid, orders = h === 'orders';
   if (sample) hidePreview(); hidePreview();
-  $('home').hidden = !!(make || done); $('create').hidden = !make; $('done').hidden = !done;
+  $('home').hidden = !!(make || done || orders); $('create').hidden = !make; $('done').hidden = !done; $('orders').hidden = !orders;
   const shopBar = document.querySelector('body > header.bar'); if (shopBar) shopBar.hidden = !!make;
-  if (make) { if (S.design !== m[1]) { S.design = m[1]; S.step = 1 } openFrame(); form(); showPick(); scrollTo(0, 0); preview(0) }
+  if (make) { if (S.design !== m[1]) { S.design = m[1]; S.step = 1 } if (Account?.user?.name && !S.from) S.from = Account.user.name; openFrame(); form(); showPick(); scrollTo(0, 0); preview(0) }
   else if (done) { doneView(); scrollTo(0, 0) }
+  else if (orders) { ordersView(); scrollTo(0, 0) }
   else { if (S.edit) { S = blank(); save() } home(); if (!h || h === 'home') scrollTo(0, 0); else document.getElementById(h)?.scrollIntoView() }
 }
 addEventListener('hashchange', route);
@@ -219,4 +243,5 @@ if (CFG.manage) { paid = {...CFG.manage, design:CFG.manage.data.design, to:CFG.m
 route();
 /* Came back after paying but before the link appeared? Pick it up from the server. */
 if (!CFG.demo && !CFG.manage && S.token && !S.edit) api(`pages/${S.token}/`).then(p => { if (p.paid) finish(p) }).catch(() => {});
+Account?.onChange(() => { if (location.hash === '#orders') ordersView(); else if (!$('home').hidden) home() });
 }

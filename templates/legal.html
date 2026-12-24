@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ name|title }} | {{ SITE_NAME }}</title><link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=fin1"></head>
+{% load static %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ name|title }} | {{ SITE_NAME }}</title><link rel="stylesheet" href="{% static 'fonts.css' %}"><link rel="stylesheet" href="{% static 'app.css' %}?v=exp2"></head>
 <body>{% include "header.html" %}<main class="in legal">
 {# Starting drafts. Have them checked before you go live. #}
 {% if name == "terms" %}<h1>Terms</h1>
@@ -7,7 +7,8 @@
 <h2>What is not allowed</h2><p>Pages that harass, threaten, sexualise or impersonate someone, that share private information, or that break the law. We take such pages down without a refund.</p>
 <h2>Availability</h2><p>We work to keep pages online, but cannot promise there will never be an interruption.</p>
 {% elif name == "privacy" %}<h1>Privacy</h1>
-<h2>What we store</h2><p>The names, messages, date, song link and photo you add, and the Razorpay order and payment numbers. Card, UPI and bank details go to Razorpay and never reach us.</p>
+<h2>What we store</h2><p>The names, messages, date, song link and photo you add, and the Razorpay order and payment numbers. Card, UPI and bank details go to Razorpay and never reach us. If you choose to log in, we store your mobile number and the name you give us, so we can show your pages again. The login code is sent by SMS through Twilio.</p>
+<h2>Usage events</h2><p>We store simple events such as which pages were opened and which buttons were clicked, so we can see how the shop is used. These events do not include the messages or photo on a gift page.</p>
 <h2>Who can see a page</h2><p>Anyone who has its link. We ask search engines not to list it.</p>
 <h2>How long we keep it</h2><p>Unpaid drafts are deleted after about 7 days. Paid pages stay until you ask us to delete them.</p>
 <h2>Deleting a page</h2><p>Write to us with the page link or your payment number. We will remove the page and its photo.</p>
@@ -17,4 +18,4 @@
 <h2>Delivery</h2><p>The link appears as soon as the payment is confirmed, usually within a minute.</p>
 {% else %}<h1>Contact</h1><h2>{{ BUSINESS_NAME }}</h2>{% if BUSINESS_ADDRESS %}<p>{{ BUSINESS_ADDRESS }}</p>{% endif %}<p>To get help, report a page or ask for one to be deleted, write to us.</p>{% endif %}
 <h2>Write to us</h2><p>{% if SUPPORT_EMAIL %}<a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>{% else %}Set SUPPORT_EMAIL to show your address here.{% endif %}</p>
-</main>{% include "footer.html" %}</body></html>
+</main>{% include "footer.html" %}{{ config|json_script:"cfg" }}<script src="{% static 'track.js' %}?v=track1"></script><script src="{% static 'account.js' %}?v=exp1"></script></body></html>

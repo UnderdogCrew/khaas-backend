@@ -172,5 +172,18 @@ function defaults(design, s) {
     items: raw.map(x => Array.isArray(x) ? {h:x[0], t:x[1]} : {h:'', t:x})
   };
 }
-window.KH = {DESIGNS, RELS, OCC, DATES, group, occFor, defaults, kicker: k => (OCC.find(x => x[0] === k) || OCC[0])[2]};
+const FEELINGS = [
+  ['all','All'],['birthday','Birthday'],['love','Love'],['sorry','Sorry'],
+  ['thanks','Thank you'],['festive','Festive'],['family','Family'],['playful','Play for fun']
+];
+const FEEL = {
+  garden:['love','family'], sky:['love'], letters:['sorry','family','thanks'], coupons:['love','family','playful'],
+  diyas:['thanks','festive','family'], cards:['playful','love'], lanterns:['thanks','festive'], cake:['birthday'],
+  balloons:['birthday','playful'], gifts:['birthday','festive'], scratch:['birthday','playful'], kites:['festive','playful'],
+  rangoli:['festive','family'], cassette:['love','playful'], postcards:['love'], journey:['love'],
+  chocolates:['love','playful'], bottles:['love'], newspaper:['birthday','playful'], chat:['sorry','love']
+};
+const BADGE = {garden:'Most loved', cake:'Birthday', letters:'For a proper sorry', chat:'Bestseller', newspaper:'Playful'};
+
+window.KH = {DESIGNS, RELS, OCC, DATES, FEELINGS, FEEL, BADGE, group, occFor, defaults, kicker: k => (OCC.find(x => x[0] === k) || OCC[0])[2]};
 })();

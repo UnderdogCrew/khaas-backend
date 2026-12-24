@@ -17,6 +17,8 @@ cfg = {"demo": True, "static": "", "site": "Khaas", "price": 24900, "sampleUrl":
 h = re.sub(r'<meta property="og:.*\n', "", h).replace("{% load static %}", "").replace("{{ SITE_NAME }}", "Khaas")
 h = re.sub(r"\{% static '([^']+)' %\}", r"\1", h)
 h = h.replace('{{ config|json_script:"cfg" }}', f'<script id="cfg" type="application/json">{json.dumps(cfg)}</script>')
+h = re.sub(r"\{%.*?%\}", "", h)
+h = h.replace("{{ SITE_NAME }}", "Khaas")
 h = h.replace("<title>Khaas</title>", '<title>Khaas gift page maker</title>\n<meta name="claude:search" content="A demo shop for personal gift pages. Pick one of twenty animated designs (garden, night sky, cake, balloons, kites, train journey, mixtape, newspaper and more), fill in names, a photo, a date and messages, watch a live phone preview, and go through a pretend payment to a share link. Bright rani pink and marigold. Like an online greeting card maker.">')
 assert "{%" not in h and "{{" not in h
 (out / "index.html").write_text(h)

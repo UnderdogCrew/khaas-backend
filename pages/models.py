@@ -15,6 +15,7 @@ def new_token():
 class Page(models.Model):
     slug = models.CharField(max_length=20, unique=True, default=new_slug, help_text="In the link that gets shared")
     token = models.CharField(max_length=40, unique=True, default=new_token, help_text="In the buyer's private edit link")
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="pages")
     data = models.JSONField()
     photo = models.BinaryField(null=True, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -49,3 +50,15 @@ class Payment(models.Model):
 
     def __str__(self):
         return self.order_id
+
+
+class Event(models.Model):
+    name = models.CharField(max_length=40, db_index=True)
+    path = models.CharField(max_length=200)
+    label = models.CharField(max_length=160, blank=True)
+    props = models.JSONField(default=dict, blank=True)
+    session = models.CharField(max_length=40, db_index=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    def __str__(self):
+        return f"{self.name} {self.path}"

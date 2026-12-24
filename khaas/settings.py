@@ -25,6 +25,12 @@ RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", "")
 # Pretend payments, for local work only. It can never be on when DEBUG is off.
 MOCK_PAYMENTS = DEBUG and not RAZORPAY_KEY_ID
+TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", "")
+TWILIO_PHONE_NUMBER = env("TWILIO_PHONE_NUMBER", "")
+SEND_LIVE_OTP = env("SEND_LIVE_OTP", "false").lower() in ("1", "true", "yes")
+# Show the login code on screen when live SMS is off. Never on when DEBUG is off.
+MOCK_OTP = DEBUG and not SEND_LIVE_OTP
 if not DEBUG and not (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET):
     raise ImproperlyConfigured("Set the three RAZORPAY_ values in .env")
 
@@ -79,6 +85,8 @@ MIGRATION_MODULES = {
 # Shared between workers on the same machine, so the rate limit counts every request.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
                       "LOCATION": env("CACHE_DIR") or str(BASE_DIR / ".cache")}}
+# Cookie sessions need a database table. The file cache already exists for rate limits.
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 
 LANGUAGE_CODE, TIME_ZONE, USE_TZ = "en-in", "Asia/Kolkata", True
 STATIC_URL = "/static/"

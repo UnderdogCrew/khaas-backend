@@ -5,3 +5,4 @@ Pillow>=11
 gunicorn>=23
 whitenoise>=6.7
 python-dotenv>=1.0
+twilio>=9.3.7
